@@ -106,13 +106,10 @@ test_that("codes created in HS 2022 are missing in 2017, not zero", {
   expect_false(anyNA(n$y2017[n$level == "group"])); expect_false(anyNA(n$y2025))
 })
 
-test_that("registered FDI capital is complete and exceeds the UNCTAD stock", {
+test_that("registered FDI capital is complete and grows every year", {
   p <- readr::read_csv(file.path(root, "data/external/fdi_projects.csv"), show_col_types = FALSE)
   expect_true(all(p$capital > 0))
   total <- p[p$investor == "Total", ]
   expect_true(all(diff(total$capital) > 0))
   expect_equal(total$capital[total$year == 2025], 529625.2)
-  k <- readr::read_csv(file.path(root, "data/external/fdi_stock.csv"), show_col_types = FALSE)
-  expect_equal(max(k$year), 2025); expect_true(all(diff(k$year) == 1))
-  expect_true(all(k$stock < total$capital[match(k$year, total$year)]))
 })

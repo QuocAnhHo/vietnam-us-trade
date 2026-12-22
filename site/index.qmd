@@ -28,7 +28,7 @@ held <- \(who, y) projects$projects[projects$investor == who & projects$year == 
 ranked <- \(y) projects |> filter(year == y, investor != "Total") |> arrange(desc(projects)) |> pull(investor)
 stopifnot(ranked(2025)[1:3] == c("Korea", "China", "Japan"), ranked(2024)[1:3] == c("Korea", "Japan", "China"))
 capital <- \(who, y) projects$capital[projects$investor == who & projects$year == y] / 1e3
-stock <- readr::read_csv("../data/external/fdi_stock.csv", show_col_types = FALSE)
+stopifnot(projects |> filter(year == 2025, !investor %in% c("Total", "Hong Kong")) |> arrange(desc(capital)) |> pull(investor) == c("Korea", "Singapore", "Japan", "Taiwan", "China", "US"))
 fdi_times <- capital("China", 2025) / capital("China", 2017)
 stopifnot(fdi_times > 2.7, fdi_times < 3, b$china_vietnam / a$china_vietnam > 2.7, b$china_vietnam / a$china_vietnam < 3)
 read <- \(f, ...) readr::read_csv(file.path("../data", f), show_col_types = FALSE, ...)
@@ -63,7 +63,7 @@ INDS <- c("Electronics", "Clothing and shoes", "Furniture")
 deals <- read("external/announced_deals.csv")
 stopifnot(abs(sum(deals$value) - 20) < .01)
 added <- \(y) content$value[content$activity == "_T" & content$source == "VNM" & content$year == y] / 1e3
-json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matched, deals = deals, yearly = yearly, deficits = deficits, monthly = monthly, vntrade = vntrade, content = content, tree = tree, cover = cover, rates = rates, timeline = timeline, flows = flows, products = products, history = history, firms = firms, stock = stock, growth = growth, projects = projects), digits = 6, na = "null")
+json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matched, deals = deals, yearly = yearly, deficits = deficits, monthly = monthly, vntrade = vntrade, content = content, tree = tree, cover = cover, rates = rates, timeline = timeline, flows = flows, products = products, history = history, firms = firms, growth = growth, projects = projects), digits = 6, na = "null")
 ```
 
 ```{=html}
@@ -165,8 +165,8 @@ chapter("chain-goods", "Vietnam imports parts from China and exports finished go
   step("match", "Different goods lead each way: chips go in, laptops come out. That is consistent with production linkages, but does not rule out transshipment."))
 chapter("fdi", "Chinese firms are investing in Vietnam, and exporting from it",
   step("investors", sprintf("%s held %s active FDI projects in 2025, up from %s in 2017. It passed Japan that year. Only Korea has more.", ch, format(held("China", 2025), big.mark = ","), format(held("China", 2017), big.mark = ","))),
+  step("capital", sprintf("By registered capital, %s ranks lower. It held $%.0fbn in 2025, %s of the total, behind Korea, Singapore, Japan and Taiwan.", ch, capital("China", 2025), pct(capital("China", 2025) / capital("Total", 2025)))),
   step("fdi", sprintf("%s&rsquo;s registered capital in Vietnam rose from $%.0fbn in 2017 to $%.0fbn in 2025. It nearly tripled, as did China&rsquo;s exports to Vietnam.", ch, capital("China", 2017), capital("China", 2025))),
-  step("stock", sprintf("Registered capital is a commitment. For all investors it reached $%.0fbn in 2025, about twice the $%.0fbn that UNCTAD estimates as FDI stock.", capital("Total", 2025), stock$stock[stock$year == 2025] / 1e3)),
   step("sectors1", sprintf("%s announced about $%.0fbn of FDI in Vietnam from 2018 to 2025. Electronics took %s of it.", ch, sum(firms$value[firms$measure == "fdi_2018_2025"]), pct(el_fdi))),
   step("sectors2", sprintf("Machinery, electrical equipment and instruments accounted for %s of the rise in China&rsquo;s exports to %s, and %s for US imports.", pct(el("china_vietnam")), v, pct(el("vietnam_us")))),
   step("owners", sprintf("From 2020 to 2023, <b class=\"cn\">Chinese-owned</b> firms made an estimated %.0f%% of Vietnam&rsquo;s exports to the US, up from %.0f%%. They took %.0f%% of its imports from China.", fact("exports_us", "chinese", "2020-23"), fact("exports_us", "chinese", "2018-19"), fact("imports_cn", "chinese", "2020-23"))))
@@ -219,7 +219,7 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>EU figures leave out the UK in all years.</p>
 <p>China’s exports to Vietnam are as reported by China. For 2023, the last year both reported, that figure is about a quarter higher than Vietnam’s reported imports from China.</p>
 <p>These figures show that trade moved. They do not show whether any goods were transshipped.</p>
-<p>The registered capital chart uses the statistics office yearbooks. It is the total registered capital of FDI projects still in effect at 31 December, so it is a commitment and not money spent. China means mainland China, and Hong Kong is shown separately because Chinese firms also invest through it. UNCTAD’s FDI stock is from the database behind the World Investment Report. It covers all investors, because UNCTAD does not publish a split by investor for Vietnam.</p>
+<p>The registered capital charts use the statistics office yearbooks. They show the total registered capital of FDI projects still in effect at 31 December, which is a commitment and not money spent. China means mainland China. Hong Kong had `r sprintf("$%.0fbn", capital("Hong Kong", 2025))` more in 2025, and Chinese firms also invest through it. In the chart with trade, registered capital is a running total and trade is a yearly flow, so compare the growth and not the levels.</p>
 <p>The sector and ownership figures come from a <a href="https://www.federalreserve.gov/econres/notes/feds-notes/vietnams-export-boom-to-the-u-s-the-role-of-chinese-firms-20260717.html">Federal Reserve study</a>. FDI means announced greenfield projects in manufacturing and IT, not money spent. The amounts are rounded, China includes Hong Kong, and they are not comparable with registered capital. Its export shares leave out suspected transshipment and run to 2023.</p>
 <p>The study does not split exports for Korea, Japan or Taiwan, and no other public source was found that does.</p>
 <p>Project counts by investor come from the statistics office yearbooks for 2017 to 2025. They count FDI projects still in effect at 31 December, whatever their size. China means mainland China here, and Hong Kong had 3,226 more projects in 2025.</p>
@@ -228,7 +228,7 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. The “top 100” count in the China shift chapter ranks products by US imports from China in 2017 instead. Product names are shortened, and unclassified goods (code 9999) are left out.</p>
 </details>
 </section>
-<footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; UNCTAD; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.</footer>
+<footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.</footer>
 <div id="tip" role="status" hidden></div>
 ```
 
