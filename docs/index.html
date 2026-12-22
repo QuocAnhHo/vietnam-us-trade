@@ -1286,7 +1286,7 @@ function shareDots(g, animate) {
 const TREES = {
   tree: { rows: tree.map(t => ({ ...t, id: t.code })), groups: GROUPS, cols: { y2017: "2017", y2025: "2025" }, min: .007 },
   partner: { rows: partners.map(q => ({ id: q.partner, label: q.partner === "Not listed" ? "Other" : q.partner, group: q.region, exports: q.exports / 1e3, imports: q.imports / 1e3 })),
-    groups: { US: "#3b63da", China: "#ff7a80", "Rest of Asia": "#6b7196", Europe: "#4a4f6e", "Rest of the world": "#2e3143" }, cols: { exports: "Exports", imports: "Imports" }, min: .006 }
+    groups: { US: "#3b63da", China: "#ff7a80", "Rest of Asia": "#ffcb85", Europe: "#8af3f7", "Rest of the world": "#b79bff" }, cols: { exports: "Exports", imports: "Imports" }, min: .006 }
 };
 function treemap(g, { rows, groups, cols, min }, key, animate) {
   const small = W < 480, base = small ? 12 : 14, top = small ? 64 : W < 760 ? 46 : 30, total = d3.sum(rows, t => t[key]), order = Object.keys(groups), keys = Object.keys(cols);
