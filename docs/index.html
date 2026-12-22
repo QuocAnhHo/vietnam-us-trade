@@ -41,6 +41,8 @@ h1{font-size:clamp(34px,5.4vw,64px);line-height:1.08;letter-spacing:-.025em;marg
 header .lede{margin:20px 0 0;font-size:18px}
 h2,h3{line-height:1.2;margin:0}
 .chapter{padding-top:12vh}.chapter>h2{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 3vh;font-size:clamp(28px,4vw,48px);letter-spacing:-.02em;line-height:1.12}.chapter>h2{text-wrap:balance}
+
+#chain-goods{padding-top:8vh}#chain-goods>h2{font-size:clamp(26px,3.4vw,40px)}
 .scrolly{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:5vw;max-width:1240px;margin:auto;padding:0 max(4vw,16px)}
 .stage{position:sticky;top:64px;height:calc(100vh - 80px);height:calc(100svh - 80px);margin:0;padding:22px 26px 18px;display:flex;flex-direction:column}
 .chart-title{font-size:18px;margin-bottom:12px}
@@ -85,7 +87,8 @@ footer{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;color:var(--
 .deck .chapter,.deck #explore,.deck .aside{padding-top:0;padding-bottom:0}
 .deck .cover{display:flex;flex-direction:column;justify-content:center;padding-top:0;padding-bottom:8vh;margin-bottom:0}
 .deck .chapter>.cover{counter-increment:part;font-size:clamp(34px,5vw,56px)}
-.deck .chapter>.cover::before{content:"Part " counter(part);font-size:15px;letter-spacing:0;color:var(--vn);margin-bottom:14px}
+.deck #chain-goods{padding-top:0}.deck #chain-goods>.cover{counter-increment:none}
+.deck .chapter:not(#chain-goods)>.cover::before{content:"Part " counter(part);font-size:15px;letter-spacing:0;color:var(--vn);margin-bottom:14px}
 .deck .aside>div{padding-top:28px}
 .deck header{display:flex;flex-direction:column;justify-content:center;padding-top:20px}
 .deck header::after{content:"Swipe up, one slide at a time";color:var(--mute);font-size:14px;margin-top:22px;text-align:center}
@@ -114,10 +117,10 @@ footer{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;color:var(--
 
 
 
-<nav aria-label="Sections"><b>Vietnam–US trade</b><a href="#gap">The gap</a><a href="#world">The world</a><a href="#products">Products</a><a href="#shift">China shift</a><a href="#inputs">Inputs</a><a href="#chain">Supply chain</a><a href="#fdi">FDI</a><a href="#tariffs">Tariffs</a><a href="#next">What next</a></nav>
+<nav aria-label="Sections"><b>Vietnam–US trade</b><a href="#gap">The gap</a><a href="#world">The world</a><a href="#products">Products</a><a href="#shift">China shift</a><a href="#chain">Supply chain</a><a href="#fdi">FDI</a><a href="#tariffs">Tariffs</a><a href="#next">What next</a></nav>
 <header><h1>Vietnam, the US and the China question</h1><p class="lede">Trade, tariffs and supply chains, told in charts. Data to October 2026.</p>
 <div class="stats">
-<a class="stat" href="#gap"><span>US goods deficit with Vietnam</span><b>$226bn</b><small>January to October 2026</small></a><a class="stat" href="#shift"><span>US imports from Vietnam</span><b>4.2×</b><small>2025 against 2017</small></a><a class="stat" href="#chain"><span>Inputs in China’s exports to Vietnam</span><b>72%</b><small>Materials and parts, 2025</small></a><a class="stat" href="#tariffs"><span>Additional US duty today</span><b>12.5%</b><small>Up to 35% proposed</small></a>
+<a class="stat" href="#gap"><span>US goods deficit with Vietnam</span><b>$226bn</b><small>January to October 2026</small></a><a class="stat" href="#shift"><span>US imports from Vietnam</span><b>4.2×</b><small>2025 against 2017</small></a><a class="stat" href="#chain-goods"><span>Inputs in China’s exports to Vietnam</span><b>72%</b><small>Materials and parts, 2025</small></a><a class="stat" href="#tariffs"><span>Additional US duty today</span><b>12.5%</b><small>Up to 35% proposed</small></a>
 </div>
 </header>
 <section class="chapter" id="gap">
@@ -281,15 +284,15 @@ Products follow the <a href="https://www.wcoomd.org/en/topics/nomenclature/overv
 </div>
 <div class="sr"><table id="table"></table></div>
 </section>
-<section class="chapter" id="inputs">
+<section class="chapter" id="chain">
 <h2>
 Vietnam’s exports carry more Chinese content
 </h2>
 <div class="scrolly">
 <figure class="stage">
-<h3 class="chart-title" id="t-inputs" aria-live="polite">
+<h3 class="chart-title" id="t-chain" aria-live="polite">
 </h3>
-<svg class="chart" role="img" aria-labelledby="t-inputs">
+<svg class="chart" role="img" aria-labelledby="t-chain">
 </svg>
 <figcaption class="chart-note">
 </figcaption>
@@ -352,15 +355,15 @@ Vietnam’s own share fell from 67% in 2010 to 54% in 2024. Exports grew faster 
 Source: <a href="https://www.oecd.org/en/topics/sub-issues/trade-in-value-added.html">OECD Trade in Value Added</a>. Estimates from input-output tables, for all exports and not only those to the US.
 </p>
 </section>
-<section class="chapter" id="chain">
+<section class="chapter" id="chain-goods">
 <h2>
 China supplies the parts, Vietnam exports the finished goods
 </h2>
 <div class="scrolly">
 <figure class="stage">
-<h3 class="chart-title" id="t-chain" aria-live="polite">
+<h3 class="chart-title" id="t-chain-goods" aria-live="polite">
 </h3>
-<svg class="chart" role="img" aria-labelledby="t-chain">
+<svg class="chart" role="img" aria-labelledby="t-chain-goods">
 </svg>
 <figcaption class="chart-note">
 </figcaption>

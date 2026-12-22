@@ -62,7 +62,7 @@ json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matche
 ```
 
 ```{=html}
-<nav aria-label="Sections"><b>Vietnam–US trade</b><a href="#gap">The gap</a><a href="#world">The world</a><a href="#products">Products</a><a href="#shift">China shift</a><a href="#inputs">Inputs</a><a href="#chain">Supply chain</a><a href="#fdi">FDI</a><a href="#tariffs">Tariffs</a><a href="#next">What next</a></nav>
+<nav aria-label="Sections"><b>Vietnam–US trade</b><a href="#gap">The gap</a><a href="#world">The world</a><a href="#products">Products</a><a href="#shift">China shift</a><a href="#chain">Supply chain</a><a href="#fdi">FDI</a><a href="#tariffs">Tariffs</a><a href="#next">What next</a></nav>
 <header><h1>Vietnam, the US and the China question</h1><p class="lede">Trade, tariffs and supply chains, told in charts. Data to October 2026.</p>
 ```
 
@@ -72,7 +72,7 @@ card <- \(id, label, value, note) sprintf('<a class="stat" href="#%s"><span>%s</
 cat('<div class="stats">',
   card("gap", "US goods deficit with Vietnam", sprintf("$%.0fbn", latest$deficit[1] / 1e3), "January to October 2026"),
   card("shift", "US imports from Vietnam", sprintf("%.1f&times;", b$vietnam_us / a$vietnam_us), "2025 against 2017"),
-  card("chain", "Inputs in China&rsquo;s exports to Vietnam", pct(use("from_china", "inputs")), "Materials and parts, 2025"),
+  card("chain-goods", "Inputs in China&rsquo;s exports to Vietnam", pct(use("from_china", "inputs")), "Materials and parts, 2025"),
   card("tariffs", "Additional US duty today", "12.5%", "Up to 35% proposed"), '</div></header>\n', sep = "")
 ```
 
@@ -131,7 +131,7 @@ cat(sprintf('<section id="explore">
 
 ```{r}
 #| results: asis
-chapter("inputs", "Vietnam&rsquo;s exports carry more Chinese content",
+chapter("chain", "Vietnam&rsquo;s exports carry more Chinese content",
   step("flow17", sprintf("In 2017, %s&rsquo;s exports to %s were %s.", ch, v, bn(a$china_vietnam))),
   step("flow25", sprintf("By 2025 they reached %s, close to US imports from %s.", bn(b$china_vietnam), v)),
   step("hundred", sprintf("Take $100 of %s&rsquo;s exports. Vietnam earns $%.0f of it. %s earns $%.0f, through the parts and materials inside.", v, 100 * origin("_T", "VNM", 2024), ch, 100 * origin("_T", "CHN", 2024))),
@@ -142,7 +142,7 @@ cat(sprintf('<section class="aside"><h3>How to read these numbers</h3><dl class=
 <div><dt>Why it matters</dt><dd>Vietnam&rsquo;s own share fell from %s in 2010 to %s in 2024. Exports grew faster than the value Vietnam keeps from each dollar.</dd></div></dl>
 <p class="src">Source: <a href="https://www.oecd.org/en/topics/sub-issues/trade-in-value-added.html">OECD Trade in Value Added</a>. Estimates from input-output tables, for all exports and not only those to the US.</p></section>\n',
   pct(origin("_T", "CHN", 2024)), round(100 * origin("_T", "CHN", 2024)), pct(origin("_T", "VNM", 2010)), pct(origin("_T", "VNM", 2024))))
-chapter("chain", "China supplies the parts, Vietnam exports the finished goods",
+chapter("chain-goods", "China supplies the parts, Vietnam exports the finished goods",
   step("stages", sprintf("%s of China&rsquo;s exports to %s are materials and parts. %s of US imports from %s are finished goods.", pct(use("from_china", "inputs")), v, pct(use("to_us", c("equipment", "consumer"))), v)),
   step("chain", sprintf("Three industries show it best. They cover %s of imports from %s and %s of exports to the US.", pct(cs(INDS, "input") / sum(two$input)), ch, pct(cs(INDS, "output") / sum(two$output)))),
   step("chain1", sprintf("Electronics: since 2017, inputs from %s rose from $%.0fbn to $%.0fbn. Exports to the US rose from $%.0fbn to $%.0fbn.", ch, cs("Electronics", "input", "y2017"), cs("Electronics", "input"), cs("Electronics", "output", "y2017"), cs("Electronics", "output"))),
