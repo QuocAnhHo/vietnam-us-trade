@@ -1,5 +1,5 @@
 {
-const { flows, products, history, firms, growth, projects, yearly, deficits, monthly, vntrade, content, tree, cover, rates, timeline, stages: bec, chains, matched, deals } = JSON.parse(document.getElementById("data").textContent);
+const { flows, products, history, firms, growth, projects, yearly, deficits, monthly, vntrade, partners, content, tree, cover, rates, timeline, stages: bec, chains, matched, deals } = JSON.parse(document.getElementById("data").textContent);
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const C = { us: "var(--us)", cn: "var(--cn)", vn: "var(--vn)" };
 const tip = document.getElementById("tip");
@@ -26,6 +26,7 @@ const SOURCES = {
   rivals: `Sources: ${USTR}; <a href="https://taxnews.ey.com/news/2026-2543-ustr-determines-14-economies-structural-excess-capacity-practices-are-actionable-under-section-301-proposes-additional-tariffs-announces-comment-period-and-hearings">EY</a>`,
   stages: `Source: ${COMTRADE}, Broad Economic Categories`, chain: `Source: ${COMTRADE}, China-reported exports and US-reported imports`, match: `Source: ${COMTRADE}, China-reported exports and US-reported imports`,
   deals: `Source: <a href="https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/">White House</a>`,
+  partner: `Source: ${NSO}`,
   lines: `Source: ${COMTRADE}, US-reported imports`, bubbles: `Source: ${COMTRADE}, US-reported imports`,
   flow: `Source: ${COMTRADE}, US-reported imports and China-reported exports`,
   investors: `Source: <a href="https://www.nso.gov.vn/en/investment-and-construction/">National Statistics Office of Vietnam</a>, yearbooks 2017 to 2025`,
@@ -37,7 +38,7 @@ const SOURCES = {
 // The file behind each chart, copied to docs/data by build.R.
 const FILES = {
   history: ["us_vietnam_yearly"], gap: ["us_vietnam_yearly"], rank: ["us_deficits", "us_deficits_latest"], world: ["vietnam_trade"], balance: ["vietnam_trade"], gains: ["vietnam_trade"],
-  tree: ["product_tree"], shares: ["product_tree"], lines: ["yearly_flows"], bubbles: ["us_import_shares_hs4"], flow: ["yearly_flows"], hundred: ["export_content"], origin: ["export_content"], level: ["export_content"],
+  tree: ["product_tree"], partner: ["trade_partners"], shares: ["product_tree"], lines: ["yearly_flows"], bubbles: ["us_import_shares_hs4"], flow: ["yearly_flows"], hundred: ["export_content"], origin: ["export_content"], level: ["export_content"],
   stages: ["stages"], chain: ["chain_nodes"], match: ["two_way_hs6"], investors: ["fdi_projects"], fdi: ["fdi_projects", "yearly_flows"], capital: ["fdi_projects"], sectors: ["chinese_firms", "electronics_growth"], owners: ["chinese_firms"],
   tariff: ["tariff_timeline", "us_monthly"], cover: ["tariff_cover"], rivals: ["proposed_rates"], bill: ["tariff_cover"], deals: ["announced_deals"]
 };
@@ -48,6 +49,8 @@ const SCENES = {
   world15: ["Vietnam’s goods trade by partner, 2015", "Hong Kong and Taiwan are listed separately from China."], world25: ["Vietnam’s goods trade by partner, 2025", "Preliminary figures for 2025, as reported by Vietnam."],
   balance: ["Vietnam’s goods trade balance, billion dollars", "As reported by Vietnam. Preliminary for 2025."],
   gains: ["Vietnam’s trade balance by type of firm, billion dollars", "Goods trade with all partners. Preliminary for 2025."],
+  partner1: ["Vietnam’s goods exports by partner, 2025", `Area: share of total exports, $${Math.round(d3.sum(partners, q => q.exports) / 1e3)}bn. Preliminary figures. Small partners are grouped in Other.`],
+  partner2: ["Vietnam’s goods imports by partner, 2025", `Area: share of total imports, $${Math.round(d3.sum(partners, q => q.imports) / 1e3)}bn. Preliminary figures. Small partners are grouped in Other.`],
   tree17: ["US imports from Vietnam by product, 2017", `Area: share of the year’s total, $${Math.round(d3.sum(tree, t => t.y2017))}bn. Small products are grouped in Other.`], tree25: ["US imports from Vietnam by product, 2025", `Area: share of the year’s total, $${Math.round(d3.sum(tree, t => t.y2025))}bn. Small products are grouped in Other.`],
   shares: ["Shares of US imports from Vietnam, 2017 and 2025", "Ten largest four-digit products in 2025, % of each year’s total."],
   hundred: ["Where $100 of Vietnam’s exports is generated, 2024", "Each square is $1 of value added. All goods and services, all destinations."],
@@ -141,12 +144,12 @@ function lines(g, end, animate) {
   }
   g.node().endYear = end;
   g.select("#reveal rect").transition().duration(animate ? dur(1600) : 0).ease(d3.easeCubicInOut).attr("width", x(end));
-  g.selectAll(".pt").transition().delay(d => animate && d.year === end ? dur(1300) : 0).duration(dur(300)).attr("opacity", d => d.year <= end ? 1 : 0);
+  g.selectAll(".pt").transition().delay(d => animate && d.year === end ? dur(1300) : 0).duration(animate ? dur(300) : 0).attr("opacity", d => d.year <= end ? 1 : 0);
   LINES.forEach(([k]) => {
     const t = g.select(`text.${k}`), v = year(end)[k], short = W < 480;
     t.interrupt().attr("opacity", 0).attr("x", x(end) + 12).attr("y", y(v / 1e9) + (short ? -4 : 5));
     t.select(".val").attr("x", x(end) + 12).attr("dy", 18).text(bn(v));
-    t.transition().delay(animate ? dur(1300) : 0).duration(dur(300)).attr("opacity", 1);
+    t.transition().delay(animate ? dur(1300) : 0).duration(animate ? dur(300) : 0).attr("opacity", 1);
   });
 }
 
@@ -397,7 +400,7 @@ const appear = (s, wait, animate) => { if (animate && !still) s.attr("opacity", 
 // Wipes a group in from the left.
 function wipe(g, id, x0, x1, animate) {
   const r = g.append("clipPath").attr("id", id).append("rect").attr("x", x0).attr("y", -30).attr("height", H + 60).attr("width", animate && !still ? 0 : x1 - x0 + 10);
-  if (animate) r.transition().duration(dur(1800)).ease(d3.easeCubicInOut).attr("width", x1 - x0 + 10);
+  if (animate) r.transition().duration(animate ? dur(1800) : 0).ease(d3.easeCubicInOut).attr("width", x1 - x0 + 10);
   return g.append("g").attr("clip-path", `url(#${id})`);
 }
 
@@ -579,13 +582,19 @@ function shareDots(g, animate) {
     g.append("rect").attr("y", y - rh / 2).attr("width", W).attr("height", rh).attr("fill", "transparent").on("pointermove", e => showTip(e, `${d.label}, HS ${d.code}\n2017 ${d.s17.toFixed(1)}%, ${money(d.y2017)}\n2025 ${d.s25.toFixed(1)}%, ${money(d.y2025)}`)).on("pointerleave", hideTip);
   });
 }
-function treemap(g, yr, animate) {
-  const key = `y${yr}`, small = W < 480, base = small ? 12 : 14, top = small ? 64 : W < 760 ? 46 : 30, total = d3.sum(tree, t => t[key]), order = Object.keys(GROUPS);
+// One treemap for two sets of figures: products in 2017 and 2025, or partners by exports and imports. "cols" names the two.
+const TREES = {
+  tree: { rows: tree.map(t => ({ ...t, id: t.code })), groups: GROUPS, cols: { y2017: "2017", y2025: "2025" }, min: .007 },
+  partner: { rows: partners.map(q => ({ id: q.partner, label: q.partner === "Not listed" ? "Other" : q.partner, group: q.region, exports: q.exports / 1e3, imports: q.imports / 1e3 })),
+    groups: { US: "#3b63da", China: "#ff7a80", "Rest of Asia": "#6b7196", Europe: "#4a4f6e", "Rest of the world": "#2e3143" }, cols: { exports: "Exports", imports: "Imports" }, min: .006 }
+};
+function treemap(g, { rows, groups, cols, min }, key, animate) {
+  const small = W < 480, base = small ? 12 : 14, top = small ? 64 : W < 760 ? 46 : 30, total = d3.sum(rows, t => t[key]), order = Object.keys(groups), keys = Object.keys(cols);
   const shown = order.map(n => {
-    const all = tree.filter(t => t.group === n), keep = all.filter(t => t.label !== "Other" && t[key] / total >= (small ? .01 : .007)), rest = all.filter(t => !keep.includes(t));
-    return { n, children: [...keep, { code: `rest-${n}`, group: n, label: "Other", y2017: d3.sum(rest, t => t.y2017), y2025: d3.sum(rest, t => t.y2025) }] };
+    const all = rows.filter(t => t.group === n), keep = all.filter(t => t.label !== "Other" && t[key] / total >= (small ? .01 : min)), rest = all.filter(t => !keep.includes(t));
+    return { n, children: rest.length ? [...keep, { id: `rest-${n}`, group: n, label: "Other", ...Object.fromEntries(keys.map(k => [k, d3.sum(rest, t => t[k])])) }] : keep };
   });
-  const share = (v, k = key) => { const q = 100 * v / d3.sum(tree, t => t[k]); return q < 1 ? `${q.toFixed(1)}%` : `${Math.round(q)}%`; };
+  const share = (v, k = key) => { const q = 100 * v / d3.sum(rows, t => t[k]); return q < 1 ? `${q.toFixed(1)}%` : `${Math.round(q)}%`; };
   g.select(".lg").remove();
   { const lg = g.append("g").attr("class", "lg"); let lx = 0, ly = 0;
     shown.forEach(({ n, children }) => {
@@ -593,18 +602,20 @@ function treemap(g, yr, animate) {
       t.append("tspan").attr("font-weight", 700).text(q);
       const wd = 17 + textWidth(`${n} `, small ? 12 : 13, 400) + textWidth(q, small ? 12 : 13, 700);
       if (lx + wd > W) { lx = 0; ly += 19; }
-      t.attr("x", lx + 17).attr("y", ly + 11); lg.append("rect").attr("x", lx).attr("y", ly).attr("width", 12).attr("height", 12).attr("rx", 3).style("fill", GROUPS[n]); lx += wd + 18;
+      t.attr("x", lx + 17).attr("y", ly + 11); lg.append("rect").attr("x", lx).attr("y", ly).attr("width", 12).attr("height", 12).attr("rx", 3).style("fill", groups[n]); lx += wd + 18;
     }); }
   const root = d3.hierarchy({ children: shown }).sum(t => t[key] || 0).sort((a, b) => b.value - a.value);
   d3.treemap().tile(d3.treemapSquarify.ratio(1)).size([W, H - top - 6]).paddingInner(2)(root);
   const T = d3.transition().duration(animate ? dur(1600) : 0).ease(d3.easeCubicInOut), at = d => `translate(${d.x0},${top + d.y0})`, w = d => Math.max(0, d.x1 - d.x0), h = d => Math.max(0, d.y1 - d.y0);
-  const s = g.selectAll(".tile").data(root.leaves(), d => d.data.code).join(e => {
+  const s = g.selectAll(".tile").data(root.leaves(), d => d.data.id).join(e => {
     const t = e.append("g").attr("class", "tile").attr("transform", at).attr("opacity", 0);
-    t.append("rect").attr("rx", 3).style("fill", d => GROUPS[d.data.group]).attr("width", w).attr("height", h);
-    t.append("text").attr("class", "n").style("fill", d => inkOn(GROUPS[d.data.group])).attr("pointer-events", "none");
-    t.on("pointermove", (ev, d) => showTip(ev, `${d.data.label === "Other" ? `Other: ${d.data.group.toLowerCase()}` : d.data.label}\n2017 ${money(d.data.y2017)}, ${share(d.data.y2017, "y2017")}\n2025 ${money(d.data.y2025)}, ${share(d.data.y2025, "y2025")}`)).on("pointerleave", hideTip);
+    t.append("rect").attr("rx", 3).style("fill", d => groups[d.data.group]).attr("width", w).attr("height", h);
+    t.append("text").attr("class", "n").style("fill", d => inkOn(groups[d.data.group])).attr("pointer-events", "none");
+    t.on("pointermove", (ev, d) => showTip(ev, `${d.data.label === "Other" ? `Other: ${d.data.group.toLowerCase()}` : d.data.label}\n${keys.map(k => `${cols[k]} ${money(d.data[k])}, ${share(d.data[k], k)}`).join("\n")}`)).on("pointerleave", hideTip);
     return t;
-  }, u => u, x => x.transition(T).attr("opacity", 0).remove());
+  }, u => u, x => { x.lower().select(".n").attr("opacity", 0); return x.transition(T).attr("opacity", 0).remove(); });
+  // The largest tiles move on top of the others.
+  s.sort((a, b) => a.value - b.value);
   s.transition(T).attr("transform", at).attr("opacity", 1);
   s.select("rect").transition(T).attr("width", w).attr("height", h);
   s.select(".n").attr("opacity", 0).each(function (d) {
@@ -617,7 +628,7 @@ function treemap(g, yr, animate) {
     let y = f.pad * .6 + f.size * .95;
     f.a.forEach(q => { t.append("tspan").attr("x", f.pad).attr("y", y).attr("font-weight", 600).style("font-size", `${f.size}px`).text(q); y += f.size * 1.2; });
     f.rest.forEach(q => { t.append("tspan").attr("x", f.pad).attr("y", y).style("font-size", `${f.size}px`).text(q); y += f.size * 1.2; });
-  }).transition().delay(animate ? dur(1300) : 0).duration(dur(300)).attr("opacity", 1);
+  }).transition().delay(animate ? dur(1300) : 0).duration(animate ? dur(300) : 0).attr("opacity", 1);
 }
 
 // Tariff steps above, monthly imports below, on one time axis. Each scroll step lights up one tariff period.
@@ -791,7 +802,7 @@ const DRAW = {
   balance: (g, s, a) => mirror(g, a, ["US", "with the US", C.us], ["China", "with China", C.cn], 150, -150, "wipe-balance"),
   gains: (g, s, a) => mirror(g, a, ["Foreign-invested", W < 480 ? "foreign firms" : "foreign-invested firms", "var(--el)"], ["Domestic", "domestic firms", C.vn], 60, -40, "wipe-gains"),
   shares: (g, s, a) => shareDots(g, a),
-  tree: (g, s, a) => treemap(g, s === "tree17" ? 2017 : 2025, a),
+  tree: (g, s, a) => treemap(g, TREES.tree, s === "tree17" ? "y2017" : "y2025", a), partner: (g, s, a) => treemap(g, TREES.partner, s === "partner1" ? "exports" : "imports", a),
   lines: (g, s, a) => lines(g, s === "lines17" ? 2017 : 2025, a),
   bubbles: (g, s, a) => bubbles(g, s !== "bubbles17", s === "phones" ? ["8517", "8471"] : null, a),
   flow: (g, s, a, fresh) => flow(g, s === "flow17" ? 2017 : 2025, a && !(fresh && s === "flow17")),

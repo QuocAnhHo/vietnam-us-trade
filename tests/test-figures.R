@@ -113,3 +113,12 @@ test_that("registered FDI capital is complete and grows every year", {
   expect_true(all(diff(total$capital) > 0))
   expect_equal(total$capital[total$year == 2025], 529625.2)
 })
+
+test_that("trade partners add up and match the partner time series", {
+  p <- readr::read_csv(file.path(root, "data/external/trade_partners.csv"), show_col_types = FALSE)
+  expect_equal(sum(p$exports), 474997.8, tolerance = 1e-6); expect_equal(sum(p$imports), 454926.4, tolerance = 1e-6)
+  expect_true(all(p$exports >= 0 & p$imports >= 0)); expect_false(anyDuplicated(p$partner) > 0)
+  v <- readr::read_csv(file.path(root, "data/external/vietnam_trade.csv"), show_col_types = FALSE)
+  for (who in c("US", "China", "Korea", "Japan", "Taiwan")) for (f in c("exports", "imports"))
+    expect_equal(p[[f]][p$partner == who], v$value[v$year == 2025 & v$flow == f & v$group == who])
+})

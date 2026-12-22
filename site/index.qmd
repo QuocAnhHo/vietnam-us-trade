@@ -39,6 +39,9 @@ deficits <- read("derived/us_deficits.csv") |> filter(year %in% c(2017, 2025)) |
 stopifnot(latest$country[1] == "Vietnam", latest$year[1] == 2026)
 monthly <- read("derived/us_monthly.csv") |> filter(country == "Vietnam", year >= 2025)
 vntrade <- read("external/vietnam_trade.csv")
+partners <- read("external/trade_partners.csv")
+stopifnot(partners$partner[which.max(partners$exports)] == "US", partners$partner[which.max(partners$imports)] == "China")
+psh <- \(who, flow) partners[[flow]][partners$partner == who] / sum(partners[[flow]])
 content <- read("derived/export_content.csv")
 tree <- read("derived/product_tree.csv", col_types = readr::cols(code = "c"))
 cover <- read("derived/tariff_cover.csv")
@@ -63,7 +66,7 @@ INDS <- c("Electronics", "Clothing and shoes", "Furniture")
 deals <- read("external/announced_deals.csv")
 stopifnot(abs(sum(deals$value) - 20) < .01)
 added <- \(y) content$value[content$activity == "_T" & content$source == "VNM" & content$year == y] / 1e3
-json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matched, deals = deals, yearly = yearly, deficits = deficits, monthly = monthly, vntrade = vntrade, content = content, tree = tree, cover = cover, rates = rates, timeline = timeline, flows = flows, products = products, history = history, firms = firms, growth = growth, projects = projects), digits = 6, na = "null")
+json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matched, deals = deals, yearly = yearly, deficits = deficits, monthly = monthly, vntrade = vntrade, partners = partners, content = content, tree = tree, cover = cover, rates = rates, timeline = timeline, flows = flows, products = products, history = history, firms = firms, growth = growth, projects = projects), digits = 6, na = "null")
 ```
 
 ```{=html}
@@ -98,6 +101,8 @@ chapter("gap", "In 2026, the largest US goods deficit is with Vietnam",
   step("rank2025", nth(2025, "In 2025")),
   step("rank2026", nth(2026, "In the first ten months of 2026")))
 chapter("world", "Vietnam runs a surplus with the US and a deficit with China",
+  step("partner1", sprintf("The US is %s&rsquo;s largest export market. It took %s of goods exports in 2025, against %s for %s.", v, pct(psh("US", "exports")), pct(psh("China", "exports")), ch)),
+  step("partner2", sprintf("%s is the largest source of imports, with %s of the total. The US supplied %s.", ch, pct(psh("China", "imports")), pct(psh("US", "imports")))),
   step("world15", sprintf("In 2015, Vietnam had a $%.0fbn surplus with the US and a $%.0fbn deficit with %s.", bal("US", 2015), -bal("China", 2015), ch)),
   step("world25", sprintf("By 2025, the surplus with the US was $%.0fbn. The deficit with %s was $%.0fbn.", bal("US", 2025), ch, -bal("China", 2025))),
   step("balance", "Since 2018, the two balances have widened together."),
@@ -217,6 +222,7 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>The exempt share matches the exemption list to imports at six-digit HS level. Some codes are only partly exempt, so it is an upper estimate. The list is the annex to USTR’s December 2026 proposal. The July 2026 list now in force gives the same share, 43%. Goods under Section 232 sector tariffs are approximated as metals, vehicles, upholstered wooden seats and kitchen cabinets.</p>
 <p>The duty estimate multiplies 2025 import values by each rate. It ignores changes in trade, prices and tariff avoidance, so it is a guide to scale and not a forecast. Import values here include freight, which overstates duty by about 4%.</p>
 <p>EU figures leave out the UK in all years.</p>
+<p>The partner treemaps use preliminary 2025 figures from Vietnam’s statistics office. Partners it does not list, `r sprintf("%.0f%% of exports and %.0f%% of imports", 100 * psh("Not listed", "exports"), 100 * psh("Not listed", "imports"))`, are counted in “Rest of the world”.</p>
 <p>China’s exports to Vietnam are as reported by China. For 2023, the last year both reported, that figure is about a quarter higher than Vietnam’s reported imports from China.</p>
 <p>These figures show that trade moved. They do not show whether any goods were transshipped.</p>
 <p>The registered capital charts use the statistics office yearbooks. They show the total registered capital of FDI projects still in effect at 31 December, which is a commitment and not money spent. China means mainland China. Hong Kong had `r sprintf("$%.0fbn", capital("Hong Kong", 2025))` more in 2025, and Chinese firms also invest through it. In the chart with trade, registered capital is cumulative, including projects from before 2017, and trade is a yearly flow, so compare the growth and not the levels.</p>

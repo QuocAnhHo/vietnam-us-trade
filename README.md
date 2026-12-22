@@ -9,7 +9,7 @@ Rebuild with `Rscript build.R` (needs R, Quarto and the packages httr2, jsonlite
 - `R/fetch.R` downloads UN Comtrade data. Responses are cached in `data/raw`; delete a file to refresh it. The folder is not in this repository, so the first build downloads everything again and takes longer.
 - `R/projects.R` extracts FDI project counts and registered capital from the National Statistics Office yearbooks. Run it on its own once a year.
 - `R/census.R` reads monthly US trade from the Census Bureau, and `R/value_added.R` reads OECD value-added data. Both cache in `data/raw`; delete `census_country.xlsx` to get newer months.
-- `R/yearbook_trade.R` and `R/tariffs.R` extract tables from the Vietnamese yearbooks and the USTR notice. Run them on their own when a new document is published (they need `pdftotext`).
+- `R/yearbook_trade.R`, `R/trade_partners.R` and `R/tariffs.R` extract tables from the Vietnamese yearbooks and the USTR notice. Run them on their own when a new document is published (they need `pdftotext`).
 - `R/supply_chain.R` compares what Vietnam imports from China with what it exports to the US, by use of goods, industry and six-digit product. Industry groups are in `data/supply_chains.csv`.
 - `R/chapters.R` groups products and splits imports by tariff treatment.
 - `R/analysis.R` calculates the figures. Results go to `data/derived`.
