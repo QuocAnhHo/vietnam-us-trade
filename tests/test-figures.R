@@ -75,7 +75,7 @@ test_that("product and tariff splits add back to US imports from Vietnam", {
   t <- readr::read_csv(file.path(root, "data/derived/product_tree.csv"), show_col_types = FALSE)
   k <- readr::read_csv(file.path(root, "data/derived/tariff_cover.csv"), show_col_types = FALSE)
   total <- flows$vietnam_us[flows$year == 2025] / 1e9
-  expect_gt(sum(t$y2025) / total, 0.97); expect_lte(sum(t$y2025), total)
+  expect_equal(sum(t$y2025), total, tolerance = 1e-6); expect_equal(sum(t$y2017), flows$vietnam_us[flows$year == 2017] / 1e9, tolerance = 1e-6)
   expect_equal(sum(k$value), total, tolerance = 0.01)
 })
 

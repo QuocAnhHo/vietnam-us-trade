@@ -49,7 +49,8 @@ psh <- \(who, flow) partners[[flow]][partners$partner == who] / sum(partners[[fl
 content <- read("derived/export_content.csv")
 tree <- read("derived/product_tree.csv", col_types = readr::cols(code = "c"))
 cover <- read("derived/tariff_cover.csv")
-rates <- read("external/proposed_rates.csv"); timeline <- read("external/tariff_timeline.csv", col_types = "ccdcc")
+rates <- read("external/proposed_rates.csv"); timeline <- read("external/tariff_timeline.csv", col_types = "ccdcc") |>
+  filter(label != "Country rate") |> summarise(start = first(start), end = last(end), .by = c(rate, label, basis))  # The one-day 46% rate is in a note, not drawn
 bal <- \(who, y) with(vntrade[vntrade$group == who & vntrade$year == y, ], value[flow == "exports"] - value[flow == "imports"]) / 1e3
 comp <- colSums(tree[tree$code %in% c("8471", "8473"), c("y2017", "y2025")])
 tech <- colSums(tree[tree$code %in% c("8471", "8473", "8517"), c("y2017", "y2025")]) / colSums(tree[c("y2017", "y2025")])
@@ -101,7 +102,7 @@ nth <- function(y, when) {
   d <- deficits |> filter(year == y) |> arrange(desc(deficit)); k <- which(d$country == "Vietnam")
   sprintf("%s, %s ranked %s, at $%.0fbn.", when, v, c("first", "second", "third", "fourth", "fifth")[k], d$deficit[k] / 1e3)
 }
-chapter("gap", "In 2026, the largest US goods deficit is with Vietnam",
+chapter("gap", "From January to October 2026, the largest US goods deficit was with Vietnam",
   step("history", sprintf("In 1994 the US lifted its embargo. Trade with %s was then $%.0f million. In 2025 it was $%.0fbn.", v, total[yearly$year == 1994], total[yearly$year == 2025] / 1e3)),
   step("gap", paste0(sprintf("From 2017 to 2025, US exports nearly doubled, but US imports more than quadrupled. The deficit reached $%.0fbn.", with(yearly[yearly$year == 2025, ], imports - exports) / 1e3), also("Vietnam reports a $%.0fbn surplus.", bal("US", 2025)))),
   step("rank2017", nth(2017, "In 2017")),
@@ -177,20 +178,20 @@ chapter("chain-goods", "Vietnam imports parts from China and exports finished go
   step("match", "Different goods lead each way: chips go in, laptops come out. That is consistent with production linkages, but does not rule out transshipment."))
 chapter("fdi", "Chinese firms are investing in Vietnam, and exporting from it",
   step("investors", sprintf("%s held %s active FDI projects in 2025, up from %s in 2017. It passed Japan that year. Only Korea has more.", ch, format(held("China", 2025), big.mark = ","), format(held("China", 2017), big.mark = ","))),
-  step("capital", sprintf("By registered capital, %s ranks lower. It held $%.0fbn in 2025, %s of the total, behind Korea, Singapore, Japan and Taiwan.", ch, capital("China", 2025), pct(capital("China", 2025) / capital("Total", 2025)))),
+  step("capital", sprintf("By registered capital, %s ranks lower. It held $%.0fbn in 2025, %s of the total, behind Korea, Singapore, Japan, Taiwan and Hong Kong.", sub("China", "mainland China", ch), capital("China", 2025), pct(capital("China", 2025) / capital("Total", 2025)))),
   step("fdi", sprintf("%s&rsquo;s registered capital in Vietnam rose from $%.0fbn in 2017 to $%.0fbn in 2025. It nearly tripled, as did China&rsquo;s exports to Vietnam.", ch, capital("China", 2017), capital("China", 2025))),
   step("sectors1", sprintf("%s announced about $%.0fbn of FDI in Vietnam from 2018 to 2025. Electronics took %s of it.", ch, sum(firms$value[firms$measure == "fdi_2018_2025"]), pct(el_fdi))),
   step("sectors2", sprintf("Machinery, electrical equipment and instruments accounted for %s of the rise in China&rsquo;s exports to %s, and %s for US imports.", pct(el("china_vietnam")), v, pct(el("vietnam_us")))),
-  step("owners", sprintf("From 2020 to 2023, <b class=\"cn\">Chinese-owned</b> firms made an estimated %.0f%% of Vietnam&rsquo;s exports to the US, up from %.0f%%. They took %.0f%% of its imports from China.", fact("exports_us", "chinese", "2020-23"), fact("exports_us", "chinese", "2018-19"), fact("imports_cn", "chinese", "2020-23"))))
+  step("owners", sprintf("From 2020 to 2023, <b class=\"cn\">Chinese-owned</b> firms made an estimated %.0f%% of Vietnam&rsquo;s exports to the US, up from %.0f%% in 2018 and 2019. They took %.0f%% of its imports from China.", fact("exports_us", "chinese", "2020-23"), fact("exports_us", "chinese", "2018-19"), fact("imports_cn", "chinese", "2020-23"))))
 chapter("tariffs", "US imports from Vietnam grew through four tariff regimes",
-  step("tariff1", "April 2025: a 46% rate was announced, then paused. A 10% baseline applied instead."),
+  step("tariff1", "April 2025: a 10% baseline began on 5 April. Vietnam&rsquo;s 46% rate applied on 9 April, then was suspended."),
   step("tariff2", sprintf("August 2025: the rate for %s rose to 20%%, under emergency powers known as IEEPA.", v)),
   step("tariff3", "February 2026: the Supreme Court struck down IEEPA tariffs. A 10% surcharge under Section 122 replaced them."),
   step("tariff4", "July 2026: 12.5% under Section 301. USTR says Vietnam lacks an effective ban on forced-labour imports."),
-  step("tariff5", "Next: a second Section 301 case proposes up to 35%, or 20% with a signed agreement."),
+  step("tariff5", "Next: a second Section 301 case proposes up to 35%. USTR would consider 20% with a signed agreement."),
   step("cover", sprintf("About %s of US imports from %s is exempt from the country duty, mostly computers and phones.", pct(exempt), v)))
 cat('<section class="aside"><h3>US tariffs on Vietnam, step by step</h3><ol class="ladder">
-<li><b>10%</b><span class="when">5 Apr to 6 Aug 2025</span><span>Baseline on almost all countries, under <a href="#ieepa">IEEPA</a>. Vietnam&rsquo;s 46% rate was paused within hours.</span></li>
+<li><b>10%</b><span class="when">5 Apr to 6 Aug 2025</span><span>Baseline on almost all countries, under <a href="#ieepa">IEEPA</a>. Vietnam&rsquo;s 46% rate applied for one day, 9 April, before it was suspended.</span></li>
 <li><b>20%</b><span class="when">7 Aug 2025 to 23 Feb 2026</span><span>Country-specific &ldquo;reciprocal&rdquo; rate, also under <a href="#ieepa">IEEPA</a>. The Supreme Court ruled against it on 20 February.</span></li>
 <li><b>10%</b><span class="when">24 Feb to 23 Jul 2026</span><span>Temporary surcharge on most countries under <a href="#s122">Section 122</a>. It expired after 150 days.</span></li>
 <li><b>12.5%</b><span class="when">Since 24 Jul 2026</span><span><a href="#s301">Section 301</a> action. USTR found that 60 economies, Vietnam included, lack an effective ban on forced-labour imports. Not about Vietnam&rsquo;s own goods. Computers and phones are exempt.</span></li>
@@ -199,17 +200,17 @@ cat('<section class="aside"><h3>US tariffs on Vietnam, step by step</h3><ol clas
 <div id="ieepa"><dt>IEEPA</dt><dd>International Emergency Economic Powers Act, 1977. Lets the president regulate imports in a declared emergency. The Supreme Court ruled in <i>Learning Resources v. Trump</i> that it does not allow tariffs.</dd></div>
 <div id="s122"><dt>Section 122</dt><dd>Trade Act of 1974. Allows a surcharge of up to 15% for 150 days to address balance-of-payments problems. Congress must approve any extension.</dd></div>
 <div id="s301"><dt>Section 301</dt><dd>Trade Act of 1974. Lets the US Trade Representative impose duties after finding a trading partner&rsquo;s practices unfair. There is no rate limit, and actions lapse after four years unless renewed.</dd></div>
-<div id="s232"><dt>Section 232</dt><dd>Trade Expansion Act of 1962. Tariffs on goods found to threaten national security, such as steel, vehicles and some furniture. These goods do not pay the country duties above.</dd></div></dl>
+<div id="s232"><dt>Section 232</dt><dd>Trade Expansion Act of 1962. Tariffs on goods found to threaten national security, such as steel, vehicles and some furniture. Goods it covers are left out of the country duties above, under each measure&rsquo;s own rules on products and content.</dd></div></dl>
 <p class="src">Sources: <a href="https://www.everycrsreport.com/files/2026-03-19_R48435_546b4dbd204a9808559490c906d5007dc446321c.html">Congressional Research Service</a>; <a href="https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24545.htm">USTR</a>; <a href="https://www.vietnam-briefing.com/news/vietnam-us-trade-talks-tariff-update.html/">Vietnam Briefing</a></p></section>\n')
-chapter("next", "Without a signed agreement, Vietnam faces the highest proposed rate",
-  step("rivals", sprintf("The US proposes up to 35%% on %s, above every other economy on the list.", v)),
-  step("rivals20", sprintf("With a signed agreement, 20%% is under consideration. %s&rsquo;s rate would still exceed the 18%% for ASEAN rivals.", v)),
-  step("bill", sprintf("On 2025 trade, the yearly duty would be about $%.0fbn with a deal and $%.0fbn without.", taxed * .2, taxed * .35)),
+chapter("next", "Without a signed agreement, Vietnam faces the highest initial proposed rate",
+  step("rivals", sprintf("The US proposes up to 35%% on %s, the highest initial rate listed. %s could face up to 40%% if talks fail.", v, ch)),
+  step("rivals20", sprintf("With an agreement, USTR would consider 20%% for %s. Cambodia, Indonesia, Malaysia and Thailand face a proposed 18%%.", v)),
+  step("bill", sprintf("As an illustration, duty on 2025 trade would be about $%.0fbn a year at 20%%, and $%.0fbn at 35%%.", taxed * .2, taxed * .35)),
   step("deals", "Leaders also announced nearly $20bn of business deals. Boeing aircraft make up about four-fifths."))
 cat('<section class="aside"><h3>What the 14 December statement would change</h3><dl class="laws three">
 <div><dt>Vietnam would</dt><dd>End tariffs on almost all US industrial and farm goods, accept US vehicle standards, lift its ban on remanufactured goods, and act on duty evasion.</dd></div>
 <div><dt>The US would</dt><dd>Consider a 20% rate for Vietnam in place of the proposed 35%.</dd></div>
-<div><dt>Still open</dt><dd>The agreement is not signed. Its text, tariff schedule and start date are not published.</dd></div></dl>
+<div><dt>Still open</dt><dd>As of 22 December 2026 the agreement was not signed. We found no published text, tariff schedule or start date.</dd></div></dl>
 <p class="src">Sources: <a href="https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/">White House</a>; <a href="https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24545.htm">USTR</a></p></section>\n')
 ```
 
@@ -223,23 +224,24 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>The supply chain charts pair China-reported exports to Vietnam with US-reported imports from Vietnam. Materials and parts are the UN’s intermediate goods. Fuel for vehicles, passenger cars and unclassified goods are left out of both groups. The industry groups list HS codes in <code>data/supply_chains.csv</code>.</p>
 <p>These patterns fit Chinese inputs being made into goods for the US, but customs data cannot follow a shipment. Some inputs go into goods for other markets or for Vietnam itself, and Vietnam also buys parts from Korea, Taiwan and Japan.</p>
 <p>How much could be re-export of the same product? For each six-digit HS code, take the smaller of China’s exports to Vietnam and US imports from Vietnam. The sum is `r sprintf("$%.0fbn, or %s", overlap * sum(two$output), pct(overlap))` of US imports from Vietnam in 2025. This matches product codes and values, not actual goods, so it is an illustration. It is neither an estimate of re-exports nor an upper limit, because goods can change code or price on the way.</p>
-<p>Some six-digit codes were created in the 2022 edition of the Harmonized System, such as those for smartphones, phone parts and flat displays. They have no 2017 figure of their own, so the supply chain charts mark them as not comparable. The industry totals include the codes they replaced. Drones also left the camera code (8525) in 2022, but US imports of drones are small, at $0.2bn in 2025.</p>
+<p>Some six-digit codes were created in the 2022 edition of the Harmonized System, such as those for smartphones, phone parts and flat displays. They have no 2017 figure of their own, so the supply chain charts mark them as not comparable. The industry totals include the codes they replaced. Drones also left the camera code (8525) in 2022, but US imports of drones from all countries are small, at $0.2bn in 2025. Products are compared as reported in each year, so some older four-digit groups may not match exactly over time.</p>
 <p>Chinese content is value added from China in Vietnam’s exports to all destinations, from OECD estimates that run to 2024.</p>
 <p>Tariff status is as of 22 December 2026. On 14 December the two leaders signed a joint statement that talks were substantially concluded. The agreement itself is not signed. The 35% rate is a proposal, with comments due 5 January and a hearing from 25 January 2027. It would replace the current 12.5%, not add to it.</p>
-<p>The exempt share matches the exemption list to imports at six-digit HS level. Some codes are only partly exempt, so it is an upper estimate. The list is the annex to USTR’s December 2026 proposal. The July 2026 list now in force gives the same share, 43%. Goods under Section 232 sector tariffs are approximated as metals, vehicles, upholstered wooden seats and kitchen cabinets.</p>
+<p>The exempt share matches the exemption list to imports at six-digit HS level. Some codes are only partly exempt, so it is an upper estimate. The list is the annex to USTR’s December 2026 proposal. The July 2026 list, in force at 22 December 2026, gives the same share, 43% of all US imports from Vietnam. Goods under Section 232 sector tariffs are approximated as metals, vehicles, upholstered wooden seats and kitchen cabinets.</p>
 <p>The duty estimate multiplies 2025 import values by each rate. It ignores changes in trade, prices and tariff avoidance, so it is a guide to scale and not a forecast. Import values here include freight, which overstates duty by about 4%.</p>
+<p>Trade by type of firm comes from tables 260 (exports) and 266 (imports) of the statistics office’s 2025 yearbook. Those figures are preliminary, and earlier releases differ slightly.</p>
 <p>EU figures leave out the UK in all years.</p>
 <p>The partner treemaps use preliminary 2025 figures from Vietnam’s statistics office. Partners it does not list, `r sprintf("%.0f%% of exports and %.0f%% of imports", 100 * psh("Not listed", "exports"), 100 * psh("Not listed", "imports"))`, are counted in “Rest of the world”.</p>
 <p>Vietnam’s balances and trade by partner use its statistics office. UN Comtrade holds the same series, and the two agree to within 1%, but it stops at 2023. Partners’ own 2025 reports to UN Comtrade cannot fill the gap, because Taiwan, Russia and the UAE are missing. They are shown for the US and China only.</p>
 <p>For 2025, China reports `r sprintf("$%.0fbn", rp("china_vietnam", "partner"))` of exports to Vietnam, and Vietnam `r sprintf("$%.0fbn", rp("china_vietnam", "vietnam"))` of imports from China. In the other direction, China reports `r sprintf("$%.0fbn", rp("vietnam_china", "partner"))` of imports and Vietnam `r sprintf("$%.0fbn", rp("vietnam_china", "vietnam"))` of exports. Vietnam values exports without freight and insurance (FOB) and imports with them (CIF).</p>
 <p>These figures show that trade moved. They do not show whether any goods were transshipped.</p>
-<p>The registered capital charts use the statistics office yearbooks. They show the total registered capital of FDI projects still in effect at 31 December, which is a commitment and not money spent. China means mainland China. Hong Kong had `r sprintf("$%.0fbn", capital("Hong Kong", 2025))` more in 2025, and Chinese firms also invest through it. In the chart with trade, registered capital is cumulative, including projects from before 2017, and trade is a yearly flow, so compare the growth and not the levels.</p>
+<p>The registered capital charts use the statistics office yearbooks. They show the total registered capital of FDI projects still in effect at 31 December, which is a commitment and not money spent. China means mainland China. Hong Kong is shown separately, and Chinese firms also invest through it. In the chart with trade, registered capital is cumulative, including projects from before 2017, and trade is a yearly flow, so compare the growth and not the levels.</p>
 <p>The sector and ownership figures come from a <a href="https://www.federalreserve.gov/econres/notes/feds-notes/vietnams-export-boom-to-the-u-s-the-role-of-chinese-firms-20260717.html">Federal Reserve study</a>. FDI means announced greenfield projects in manufacturing and IT, not money spent. The amounts are rounded, China includes Hong Kong, and they are not comparable with registered capital. Its export shares leave out suspected transshipment and run to 2023.</p>
-<p>The study does not split exports for Korea, Japan or Taiwan, and no other public source was found that does.</p>
+<p>The study does not split exports for Korea, Japan or Taiwan, and we found no other public source that does.</p>
 <p>Project counts by investor come from the statistics office yearbooks for 2017 to 2025. They count FDI projects still in effect at 31 December, whatever their size. China means mainland China here, and Hong Kong had 3,226 more projects in 2025.</p>
 <p>The FDI and trade growth chart uses “high-tech electronics and equipment” for FDI, and HS chapters 84, 85 and 90 for trade: machinery, electrical equipment and instruments. The two are close but not identical. The electronics supply chain is narrower, and its codes are in <code>data/supply_chains.csv</code>.</p>
-<p>No public source splits Chinese-owned firms’ exports across all products.</p>
-<p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. The “top 100” count in the China shift chapter ranks products by US imports from China in 2017 instead. Product names are shortened, and unclassified goods (code 9999) are left out.</p>
+<p>We found no public source that splits Chinese-owned firms’ exports across all products.</p>
+<p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. The “top 100” count in the China shift chapter ranks products by US imports from China in 2017 instead. Product names are shortened. Unclassified goods (code 9999) are left out of that chapter’s product counts, but are part of the product treemap, in “Other”.</p>
 </details>
 </section>
 <footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.<br>Built with <a href="https://www.r-project.org/">R</a> (data and analysis), <a href="https://quarto.org/">Quarto</a> (page) and <a href="https://d3js.org/">D3</a> (charts). <a href="https://github.com/QuocAnhHo/vietnam-us-trade">Code and data on GitHub</a>.</footer>

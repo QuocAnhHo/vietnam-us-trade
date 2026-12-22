@@ -7,8 +7,9 @@ hs_group <- function(code) {
             ch %in% c(94, 95) ~ "Furniture and toys", .default = "Food and other goods")
 }
 
+# Unclassified goods (HS 9999) count in the last group's "Other", so shares are of all US imports from Vietnam.
 product_tree <- function(d, labels, floor = 1e9) {
-  one <- d |> filter(set == "us_imports_hs4", partner == 704, code != "9999") |>
+  one <- d |> filter(set == "us_imports_hs4", partner == 704) |>
     select(year, code, value) |> pivot_wider(names_from = year, values_from = value, names_prefix = "y", values_fill = 0) |>
     left_join(labels, by = "code") |> mutate(group = hs_group(code))
   big <- one |> filter(!is.na(label), pmax(y2017, y2025) >= floor)
