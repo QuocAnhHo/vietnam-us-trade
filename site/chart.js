@@ -841,6 +841,17 @@ function draw(st, animate) {
 }
 
 const links = [...document.querySelectorAll("nav a")];
+// In the deck, menu links jump straight to the chapter's opening slide. Snapping is paused for the jump, because it can hold a phone browser on the current slide.
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+  const to = document.querySelector(a.hash), root = document.documentElement;
+  if (!deck() || !to) return;
+  e.preventDefault();
+  const jump = () => scrollTo({ top: Math.round(to.getBoundingClientRect().top + scrollY - 48), behavior: "instant" });
+  root.style.scrollSnapType = "none";
+  jump();
+  requestAnimationFrame(() => { jump(); setTimeout(() => { root.style.scrollSnapType = ""; }, 120); });
+  window.history.replaceState(null, "", a.hash);
+}));
 let here = null;
 function onScroll() {
   const cards = deck(), page = innerWidth <= 820 ? innerHeight * .82 : innerHeight * .55;

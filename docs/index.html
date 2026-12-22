@@ -80,6 +80,7 @@ footer{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;color:var(--
 i.tail{display:none}
 .deck{scroll-snap-type:y mandatory;scroll-padding-top:48px}
 .deck body{counter-reset:part}
+.deck nav{gap:0;padding:0 6px;touch-action:manipulation}.deck nav a{padding:0 10px;-webkit-tap-highlight-color:rgb(255 255 255/.2)}
 .deck .slide,.deck .step{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin:0}
 .deck .slide{position:relative;min-height:calc(100vh - 48px);min-height:calc(100svh - 48px)}
 .deck .long>i.tail{display:block;position:absolute;bottom:0;left:0;width:1px;height:1px;scroll-snap-align:end;scroll-snap-stop:always}
@@ -1541,6 +1542,17 @@ function draw(st, animate) {
 }
 
 const links = [...document.querySelectorAll("nav a")];
+// In the deck, menu links jump straight to the chapter's opening slide. Snapping is paused for the jump, because it can hold a phone browser on the current slide.
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+  const to = document.querySelector(a.hash), root = document.documentElement;
+  if (!deck() || !to) return;
+  e.preventDefault();
+  const jump = () => scrollTo({ top: Math.round(to.getBoundingClientRect().top + scrollY - 48), behavior: "instant" });
+  root.style.scrollSnapType = "none";
+  jump();
+  requestAnimationFrame(() => { jump(); setTimeout(() => { root.style.scrollSnapType = ""; }, 120); });
+  window.history.replaceState(null, "", a.hash);
+}));
 let here = null;
 function onScroll() {
   const cards = deck(), page = innerWidth <= 820 ? innerHeight * .82 : innerHeight * .55;
