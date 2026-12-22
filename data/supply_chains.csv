@@ -1,0 +1,17 @@
+industry,side,label,prefixes
+Electronics,input,Chips,8542
+Electronics,input,Displays,8524 9013
+Electronics,input,Phone & computer parts,851779 851770 851771 847330
+Electronics,input,Batteries & circuit boards,8534 8507
+Electronics,input,Other components,8504 8529 8532 8533 8535 8536 8538 8541 8544 8548 851829 851890 852351 852352 8531 8501 8503
+Electronics,output,Computers,8471
+Electronics,output,Phones & network gear,851711 851712 851713 851714 851718 851761 851762 851769
+Electronics,output,Parts & chips,847330 851779 851770 851771 8542 8534 8529
+Electronics,output,"Audio, TVs & cameras",851810 851821 851822 851830 851840 851850 8519 8527 8528 8525
+Electronics,output,Consoles & storage,9504 852351
+Clothing and shoes,input,Yarn & fabrics,50 51 52 53 54 55 56 58 59 60
+Clothing and shoes,input,Shoe parts & leather,6406 41 9606 9607 4821
+Clothing and shoes,output,Clothing,61 62
+Clothing and shoes,output,Shoes & bags,6401 6402 6403 6404 6405 4202
+Furniture,input,Parts & boards,940390 940391 940399 940190 940191 940199 4408 4409 4410 4411 4412 4413 8302 9404 3921
+Furniture,output,Furniture,940110 940120 940130 940131 940139 940140 940141 940149 940152 940153 940159 940161 940169 940171 940179 940180 940310 940320 940330 940340 940350 940360 940370 940380 940382 940383 940389

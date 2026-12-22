@@ -1,0 +1,18 @@
+measure,group,period,value,unit,approximate,source
+fdi_cumulative,China,2019,7,USD bn,yes,fed
+fdi_cumulative,China,2022,8.5,USD bn,yes,fed
+fdi_cumulative,China,2025,21,USD bn,yes,fed
+fdi_2018_2025,electronics,2018-2025,8,USD bn,yes,fed
+fdi_2018_2025,other,2018-2025,9,USD bn,yes,fed
+exports_us,chinese,2018-19,11.2,%,no,fed
+exports_us,foreign,2018-19,56.2,%,no,fed
+exports_us,domestic,2018-19,32.6,%,no,fed
+exports_us,chinese,2020-23,25.0,%,no,fed
+exports_us,foreign,2020-23,52.2,%,no,fed
+exports_us,domestic,2020-23,22.7,%,no,fed
+imports_cn,chinese,2018-19,11.4,%,no,fed
+imports_cn,foreign,2018-19,42.6,%,no,fed
+imports_cn,domestic,2018-19,46.0,%,no,fed
+imports_cn,chinese,2020-23,22.1,%,no,fed
+imports_cn,foreign,2020-23,43.8,%,no,fed
+imports_cn,domestic,2020-23,34.2,%,no,fed

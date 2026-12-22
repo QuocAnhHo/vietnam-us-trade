@@ -1,0 +1,225 @@
+---
+pagetitle: Vietnam–US trade
+header-includes: |
+  <meta name="description" content="Scroll-driven data story on Vietnam–US trade: the US goods deficit with Vietnam, Vietnam’s trade with the world, the product mix, the shift of US imports from China, Chinese inputs and FDI, and the 2025–2026 US tariffs. Pinned charts animate as short captions scroll past. A heatmap compares 24 products by year.">
+---
+
+```{r}
+library(dplyr)
+flows <- readr::read_csv("../data/derived/yearly_flows.csv", show_col_types = FALSE)
+products <- readr::read_csv("../data/derived/featured_products.csv", show_col_types = FALSE, col_types = readr::cols(code = "c"))
+history <- readr::read_csv("../data/derived/product_history.csv", col_types = readr::cols(code = "c"))
+facts <- jsonlite::read_json("../data/derived/facts.json")
+a <- flows |> filter(year == 2017); b <- flows |> filter(year == 2025)
+bn <- \(x) paste0("$", round(x / 1e9), "bn")
+pct <- \(x) paste0(round(100 * x), "%")
+phones <- history |> filter(code == "8517", year == 2025)
+comps <- history |> filter(code == "8471", year == 2025)
+stopifnot(phones$vs > phones$cs, comps$vs > comps$cs)
+lead <- history |> filter(code != "ALL") |> group_by(year) |> summarise(n = sum(vs > cs))
+stopifnot(lead$n[lead$year == 2017] == 0)
+firms <- readr::read_csv("../data/external/chinese_firms.csv", show_col_types = FALSE)
+growth <- readr::read_csv("../data/derived/electronics_growth.csv", show_col_types = FALSE)
+fact <- \(m, g, p) firms$value[firms$measure == m & firms$group == g & firms$period == p]
+fdi <- \(y) fact("fdi_cumulative", "China", y)
+el <- \(m) with(growth[growth$measure == m, ], value[group == "electronics"] / sum(value))
+el_fdi <- fact("fdi_2018_2025", "electronics", "2018-2025") / sum(firms$value[firms$measure == "fdi_2018_2025"])
+projects <- readr::read_csv("../data/external/fdi_projects.csv", show_col_types = FALSE)
+held <- \(who, y) projects$projects[projects$investor == who & projects$year == y]
+ranked <- \(y) projects |> filter(year == y, investor != "Total") |> arrange(desc(projects)) |> pull(investor)
+stopifnot(ranked(2025)[1:3] == c("Korea", "China", "Japan"), ranked(2024)[1:3] == c("Korea", "Japan", "China"))
+stopifnot(fdi("2025") - fdi("2022") > fdi("2025") / 2)
+read <- \(f, ...) readr::read_csv(file.path("../data", f), show_col_types = FALSE, ...)
+yearly <- read("derived/us_vietnam_yearly.csv")
+latest <- read("derived/us_deficits_latest.csv")
+deficits <- read("derived/us_deficits.csv") |> filter(year >= 2017, year < max(latest$year)) |> bind_rows(latest) |>
+  group_by(year) |> slice_max(deficit, n = 12) |> ungroup()
+stopifnot(latest$country[1] == "Vietnam", latest$year[1] == 2026)
+monthly <- read("derived/us_monthly.csv") |> filter(country == "Vietnam", year >= 2025)
+vntrade <- read("external/vietnam_trade.csv")
+content <- read("derived/export_content.csv")
+tree <- read("derived/product_tree.csv", col_types = readr::cols(code = "c"))
+cover <- read("derived/tariff_cover.csv")
+rates <- read("external/proposed_rates.csv"); timeline <- read("external/tariff_timeline.csv", col_types = "ccdcc")
+bal <- \(who, y) with(vntrade[vntrade$group == who & vntrade$year == y, ], value[flow == "exports"] - value[flow == "imports"]) / 1e3
+comp <- colSums(tree[tree$code %in% c("8471", "8473"), c("y2017", "y2025")])
+tech <- colSums(tree[tree$code %in% c("8471", "8473", "8517"), c("y2017", "y2025")]) / colSums(tree[c("y2017", "y2025")])
+origin <- \(a, src, y) content$share[content$activity == a & content$source == src & content$year == y]
+exempt <- sum(cover$value[cover$status == "exempt"]) / sum(cover$value); taxed <- sum(cover$value[cover$status == "covered"])
+total <- yearly$imports + yearly$exports
+stages <- read("derived/stages.csv") |> filter(year %in% c(2017, 2025))
+chains <- read("derived/chain_nodes.csv", col_types = readr::cols(code = "c"))
+two <- read("derived/two_way_hs6.csv", col_types = readr::cols(code = "c")) |> filter(year == 2025)
+matched <- two |> filter(pmax(input, output) >= .05) |> mutate(name = ifelse(nchar(name) > 80, paste0(substr(name, 1, 77), "..."), name)) |> select(-year)
+overlap <- sum(pmin(two$input, two$output)) / sum(two$output)
+use <- \(f, k) sum(stages$share[stages$flow == f & stages$year == 2025 & stages$stage %in% k])
+cs <- \(i, s, y = "y2025") sum(chains[[y]][chains$level == "group" & chains$side == s & chains$industry %in% i])
+INDS <- c("Electronics", "Clothing and shoes", "Furniture")
+deals <- read("external/announced_deals.csv")
+stopifnot(abs(sum(deals$value) - 20) < .01)
+pace <- round(20 / (latest$deficit[1] / 1e3 / 304))
+json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matched, deals = deals, yearly = yearly, deficits = deficits, monthly = monthly, vntrade = vntrade, content = content, tree = tree, cover = cover, rates = rates, timeline = timeline, flows = flows, products = products, history = history, firms = firms, growth = growth, projects = projects), digits = 6, na = "null")
+```
+
+```{=html}
+<nav aria-label="Sections"><b>Vietnam–US trade</b><a href="#gap">The gap</a><a href="#world">The world</a><a href="#products">Products</a><a href="#shift">China shift</a><a href="#inputs">Inputs</a><a href="#chain">Supply chain</a><a href="#fdi">FDI</a><a href="#tariffs">Tariffs</a><a href="#next">What next</a></nav>
+<header><h1>Vietnam, the US and the China question</h1><p class="lede">Trade, tariffs and supply chains, told in charts. Data to October 2026.</p>
+```
+
+```{r}
+#| results: asis
+card <- \(id, label, value, note) sprintf('<a class="stat" href="#%s"><span>%s</span><b>%s</b><small>%s</small></a>', id, label, value, note)
+cat('<div class="stats">',
+  card("gap", "US goods deficit with Vietnam", sprintf("$%.0fbn", latest$deficit[1] / 1e3), "January to October 2026"),
+  card("shift", "US imports from Vietnam", sprintf("%.1f&times;", b$vietnam_us / a$vietnam_us), "2025 against 2017"),
+  card("chain", "Inputs in China&rsquo;s exports to Vietnam", pct(use("from_china", "inputs")), "Materials and parts, 2025"),
+  card("tariffs", "Additional US duty today", "12.5%", "Up to 35% proposed"), '</div></header>\n', sep = "")
+```
+
+```{r}
+#| results: asis
+step <- \(scene, text) sprintf('<div class="step" data-scene="%s"><p>%s</p></div>\n', scene, text)
+chapter <- \(id, title, ...) cat(sprintf('<section class="chapter" id="%s"><h2>%s</h2><div class="scrolly"><figure class="stage"><h3 class="chart-title" id="t-%s" aria-live="polite"></h3><svg class="chart" role="img" aria-labelledby="t-%s"></svg><figcaption class="chart-note"></figcaption></figure><div class="steps">\n', id, title, id, id), ..., '</div></div></section>\n', sep = "")
+v <- '<b class="vn">Vietnam</b>'; ch <- '<b class="cn">China</b>'
+stopifnot(which(slice_max(filter(deficits, year == 2017), deficit, n = 12)$country == "Vietnam") == 5)
+chapter("gap", "Vietnam is now the largest source of the US goods deficit",
+  step("history", sprintf("In 1994 the US lifted its embargo. Trade with %s was then $%.0f million. In 2025 it was $%.0fbn.", v, total[yearly$year == 1994], total[yearly$year == 2025] / 1e3)),
+  step("gap", sprintf("US imports grew. US exports barely moved. The deficit reached $%.0fbn in 2025.", with(yearly[yearly$year == 2025, ], imports - exports) / 1e3)),
+  sub('class="step"', 'class="step scrub"', step("rank", sprintf("In 2017, %s ranked fifth, at $%.0fbn.", v, deficits$deficit[deficits$year == 2017 & deficits$country == "Vietnam"] / 1e3))))
+chapter("world", "Vietnam runs a surplus with the US and a deficit with China",
+  step("world15", "In 2015, Vietnam&rsquo;s trade with its main partners was modest. Its surplus with the US was $26bn."),
+  step("world25", sprintf("By 2025, the surplus with the US was $%.0fbn. The deficit with %s was $%.0fbn.", bal("US", 2025), ch, -bal("China", 2025))),
+  step("balance", "Since 2018, the two balances have widened together."),
+  step("gains", sprintf("Foreign-invested firms ran a $%.0fbn surplus in 2025. Domestic firms ran a $%.0fbn deficit.", bal("Foreign-invested", 2025), -bal("Domestic", 2025))))
+chapter("products", "Computers and phones now lead US imports from Vietnam",
+  step("tree17", sprintf("In 2017, computers, phones and parts made up %s of US imports from %s.", pct(tech[["y2017"]]), v)),
+  step("tree25", sprintf("By 2025 they made up %s. Computers and parts alone rose from $%.0fbn to $%.0fbn.", pct(tech[["y2025"]]), comp[["y2017"]], comp[["y2025"]])))
+chapter("shift", "US imports are shifting from China to Vietnam",
+  step("lines17", sprintf("In 2017, US imports from %2$s were %1$d times those from %3$s.", round(a$china_us / a$vietnam_us), ch, v)),
+  step("lines25", sprintf("By 2025, annual US imports from %s had fallen %s. Imports from %s had risen %s.", ch, bn(a$china_us - b$china_us), v, bn(b$vietnam_us - a$vietnam_us))),
+  step("bubbles17", sprintf("Each bubble is a product group. In 2017, %s dominated US imports of phones, computers and consoles.", ch)),
+  step("bubbles25", sprintf("In %d of %s&rsquo;s top 100 exports to the US, its import share fell and %s&rsquo;s rose.", facts$shifted, ch, v)),
+  step("phones", sprintf("%s now leads %s in phones, with %s of US imports against %s. In computers it is %s against %s.", v, ch, pct(phones$vs), pct(phones$cs), pct(comps$vs), pct(comps$cs))))
+```
+
+```{r}
+#| results: asis
+cat(sprintf('<section id="explore">
+<h3 class="sub">In 2017, China had the larger import share in all 24 products. By 2025, Vietnam did in %d.</h3>
+<p class="lede">Products follow the <a href="https://www.wcoomd.org/en/topics/nomenclature/overview/what-is-the-harmonized-system.aspx">Harmonized System</a>, the customs standard used worldwide. These are the 24 largest four-digit headings in US imports from Vietnam, %s of the total.</p>',
+  lead$n[lead$year == 2025], pct(facts$coverage)))
+```
+
+```{=html}
+<div class="duo">
+<figure><h3>Which country has the larger share of US imports?</h3>
+<div class="key" aria-hidden="true"><span>China ahead</span><i></i><span>Vietnam ahead</span></div>
+<svg id="heat" role="img" aria-label="Grid of 24 products by year, 2010 to 2025, coloured by whether China or Vietnam has the larger share of US imports"></svg>
+<p class="hint">Darker means a wider lead. Select a row for detail.</p>
+<p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports</p></figure>
+<div id="detail">
+<label for="pick">Product</label><select id="pick"></select>
+<p id="official"></p>
+<h3>Share of US imports</h3><svg id="share" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports</p>
+<h3 id="inputs-title">China’s exports of this product to Vietnam</h3><svg id="cols" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, China-reported exports</p>
+<h3 id="us-title">Vietnam’s exports of this product to the US</h3><svg id="cols-us" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports. Both charts use the same scale.</p>
+</div>
+</div>
+<div class="sr"><table id="table"></table></div>
+</section>
+```
+
+```{r}
+#| results: asis
+chapter("inputs", "Vietnam&rsquo;s exports carry more Chinese content",
+  step("flow17", sprintf("In 2017, %s&rsquo;s exports to %s were %s.", ch, v, bn(a$china_vietnam))),
+  step("flow25", sprintf("By 2025 they reached %s, close to US imports from %s.", bn(b$china_vietnam), v)),
+  step("hundred", sprintf("Take $100 of %s&rsquo;s exports. Vietnam earns $%.0f of it. %s earns $%.0f, through the parts and materials inside.", v, 100 * origin("_T", "VNM", 2024), ch, 100 * origin("_T", "CHN", 2024))),
+  step("origin", sprintf("China&rsquo;s share of the value in %s&rsquo;s exports rose from %s in 2010 to %s in 2024. In electronics it is %s.", v, pct(origin("_T", "CHN", 2010)), pct(origin("_T", "CHN", 2024)), pct(origin("C26", "CHN", 2024)))))
+cat(sprintf('<section class="aside"><h3>How to read these numbers</h3><dl class="laws three">
+<div><dt>What it measures</dt><dd>Customs data credits a product&rsquo;s full price to the last exporter. Value added credits each country only with the part it created.</dd></div>
+<div><dt>What the %% means</dt><dd>China&rsquo;s %s means that %s cents of every export dollar was earned in China. It includes Chinese parts that arrive through other countries.</dd></div>
+<div><dt>Why it matters</dt><dd>Vietnam&rsquo;s own share fell from %s in 2010 to %s in 2024. Exports grew faster than the value Vietnam keeps from each dollar.</dd></div></dl>
+<p class="src">Source: <a href="https://www.oecd.org/en/topics/sub-issues/trade-in-value-added.html">OECD Trade in Value Added</a>. Estimates from input-output tables, for all exports and not only those to the US.</p></section>\n',
+  pct(origin("_T", "CHN", 2024)), round(100 * origin("_T", "CHN", 2024)), pct(origin("_T", "VNM", 2010)), pct(origin("_T", "VNM", 2024))))
+chapter("chain", "China supplies the parts, Vietnam exports the finished goods",
+  step("stages", sprintf("%s of China&rsquo;s exports to %s are materials and parts. %s of US imports from %s are finished goods.", pct(use("from_china", "inputs")), v, pct(use("to_us", c("equipment", "consumer"))), v)),
+  step("chain", sprintf("Three industries show it best. They cover %s of imports from %s and %s of exports to the US.", pct(cs(INDS, "input") / sum(two$input)), ch, pct(cs(INDS, "output") / sum(two$output)))),
+  step("chain1", sprintf("Electronics: since 2017, inputs from %s rose from $%.0fbn to $%.0fbn. Exports to the US rose from $%.0fbn to $%.0fbn.", ch, cs("Electronics", "input", "y2017"), cs("Electronics", "input"), cs("Electronics", "output", "y2017"), cs("Electronics", "output"))),
+  step("chain2", sprintf("Clothing and shoes: Chinese fabrics and shoe parts in, $%.0fbn of finished products out.", cs("Clothing and shoes", "output"))),
+  step("chain3", sprintf("Furniture relies on %s far less: $%.0fbn of inputs against $%.0fbn of exports.", ch, cs("Furniture", "input"), cs("Furniture", "output"))),
+  step("match", "Goods simply passed on would sit near the dotted line, where both values match. Few do. Chips go in, laptops come out."))
+chapter("fdi", "Chinese firms are investing in Vietnam, and exporting from it",
+  step("investors", sprintf("%s held %s active FDI projects in 2025, up from %s in 2017. It passed Japan that year. Only Korea has more.", ch, format(held("China", 2025), big.mark = ","), format(held("China", 2017), big.mark = ","))),
+  step("fdi", sprintf("The FDI surge came late. More than half of %s&rsquo;s $%.0fbn in announced projects came after 2022.", ch, fdi("2025"))),
+  step("sectors1", sprintf("%s announced about $%.0fbn of FDI in Vietnam from 2018 to 2025. Electronics took %s of it.", ch, sum(firms$value[firms$measure == "fdi_2018_2025"]), pct(el_fdi))),
+  step("sectors2", sprintf("Trade grew in the same sector: %s of the rise in China&rsquo;s exports to %s, and %s of the rise in US imports from Vietnam.", pct(el("china_vietnam")), v, pct(el("vietnam_us")))),
+  step("owners", sprintf("From 2020 to 2023, <b class=\"cn\">Chinese-owned</b> firms made %.0f%% of Vietnam&rsquo;s exports to the US, up from %.0f%%. They took %.0f%% of its imports from China.", fact("exports_us", "chinese", "2020-23"), fact("exports_us", "chinese", "2018-19"), fact("imports_cn", "chinese", "2020-23"))))
+chapter("tariffs", "Tariffs rose, and so did imports",
+  step("tariff1", "April 2025: a 46% rate was announced, then paused. A 10% baseline applied instead."),
+  step("tariff2", sprintf("August 2025: the rate for %s rose to 20%%, under emergency powers known as IEEPA.", v)),
+  step("tariff3", "February 2026: the Supreme Court struck down IEEPA tariffs. A 10% surcharge under Section 122 replaced them."),
+  step("tariff4", sprintf("July 2026: 12.5%% under Section 301, over forced labour. Imports still reached $%.1fbn in October.", tail(monthly$imports, 1) / 1e3)),
+  step("tariff5", "Next: a second Section 301 case proposes up to 35%, or 20% with a signed agreement."),
+  step("cover", sprintf("About %s of US imports from %s is exempt from the country duty, mostly computers and phones.", pct(exempt), v)))
+cat('<section class="aside"><h3>US tariffs on Vietnam, step by step</h3><ol class="ladder">
+<li><b>10%</b><span class="when">5 Apr to 6 Aug 2025</span><span>Baseline on almost all countries, under <a href="#ieepa">IEEPA</a>. Vietnam&rsquo;s 46% rate took effect for hours on 9 April, then was paused.</span></li>
+<li><b>20%</b><span class="when">7 Aug 2025 to 23 Feb 2026</span><span>Country-specific &ldquo;reciprocal&rdquo; rate, also under <a href="#ieepa">IEEPA</a>. The Supreme Court ruled against it on 20 February.</span></li>
+<li><b>10%</b><span class="when">24 Feb to 23 Jul 2026</span><span>Temporary surcharge on most countries under <a href="#s122">Section 122</a>. It expired after 150 days.</span></li>
+<li><b>12.5%</b><span class="when">Since 24 Jul 2026</span><span><a href="#s301">Section 301</a> action over imports made with forced labour. Computers, phones and other listed goods are exempt.</span></li>
+<li class="open"><b>20&ndash;35%</b><span class="when">Proposed, no start date</span><span>Second <a href="#s301">Section 301</a> case, over excess factory capacity. Up to 35%, or 20% if an agreement is reached. Comments close 5 January 2027 and the hearing opens 25 January.</span></li></ol>
+<h3>The laws behind the tariffs</h3><dl class="laws">
+<div id="ieepa"><dt>IEEPA</dt><dd>International Emergency Economic Powers Act, 1977. Lets the president regulate imports in a declared emergency. The Supreme Court ruled in <i>Learning Resources v. Trump</i> that it does not allow tariffs.</dd></div>
+<div id="s122"><dt>Section 122</dt><dd>Trade Act of 1974. Allows a surcharge of up to 15% for 150 days to address balance-of-payments problems. Congress must approve any extension.</dd></div>
+<div id="s301"><dt>Section 301</dt><dd>Trade Act of 1974. Lets the US Trade Representative impose duties after finding a trading partner&rsquo;s practices unfair. There is no rate limit, and actions lapse after four years unless renewed.</dd></div>
+<div id="s232"><dt>Section 232</dt><dd>Trade Expansion Act of 1962. Tariffs on goods found to threaten national security, such as steel, vehicles and some furniture. These goods do not pay the country duties above.</dd></div></dl>
+<p class="src">Sources: <a href="https://www.everycrsreport.com/files/2026-03-19_R48435_546b4dbd204a9808559490c906d5007dc446321c.html">Congressional Research Service</a>; <a href="https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24545.htm">USTR</a>; <a href="https://www.vietnam-briefing.com/news/vietnam-us-trade-talks-tariff-update.html/">Vietnam Briefing</a></p></section>\n')
+chapter("next", "Without a signed agreement, Vietnam faces the highest proposed rate",
+  step("rivals", sprintf("The US proposes up to 35%% on %s, above every other economy on the list.", v)),
+  step("rivals20", sprintf("With a signed agreement, 20%% is under consideration. %s would still pay more than ASEAN rivals at 18%%.", v)),
+  step("bill", sprintf("On 2025 trade, the yearly duty would be about $%.0fbn with a deal and $%.0fbn without.", taxed * .2, taxed * .35)),
+  step("deals", "Leaders also announced nearly $20bn of business deals. Boeing aircraft make up about four-fifths."),
+  step("offset", sprintf("Set against the trade gap, that equals %d days of the 2026 deficit.", pace)))
+cat('<section class="aside"><h3>What the 14 December statement would change</h3><dl class="laws three">
+<div><dt>Vietnam would</dt><dd>End tariffs on almost all US industrial and farm goods, accept US vehicle standards, lift its ban on remanufactured goods, and act on duty evasion.</dd></div>
+<div><dt>The US would</dt><dd>Consider a 20% rate for Vietnam in place of the proposed 35%.</dd></div>
+<div><dt>Still open</dt><dd>The agreement is not signed. Its text, tariff schedule and start date are not published.</dd></div></dl>
+<p class="src">Sources: <a href="https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/">White House</a>; <a href="https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24545.htm">USTR</a></p></section>\n')
+```
+
+```{=html}
+<section id="notes">
+<details><summary>Data notes</summary>
+<p>Values are current US dollars from UN Comtrade. US imports are as reported by the US on a CIF basis (cost, insurance and freight), so they run about 4% above US Census customs-value figures for Vietnam.</p>
+<p>Charts of the US deficit and monthly trade use US Census figures on a customs basis, which leave out freight and insurance. Vietnam’s own statistics give smaller US figures, because they value exports at its border and record some goods under other destinations.</p>
+<p>The supply chain charts pair China-reported exports to Vietnam with US-reported imports from Vietnam. Materials and parts are the UN’s intermediate goods. Fuel for vehicles, passenger cars and unclassified goods are left out of both groups. The industry groups list HS codes in <code>data/supply_chains.csv</code>.</p>
+<p>These patterns fit Chinese inputs being made into goods for the US, but customs data cannot follow a shipment. Some inputs go into goods for other markets or for Vietnam itself, and Vietnam also buys parts from Korea, Taiwan and Japan.</p>
+<p>How much could be re-export of the same product? For each six-digit HS code, take the smaller of China’s exports to Vietnam and US imports from Vietnam. The sum is `r sprintf("$%.0fbn, or %s", overlap * sum(two$output), pct(overlap))` of US imports from Vietnam in 2025. This matches product codes and values, not actual goods, so it is a ceiling and not an estimate.</p>
+<p>Chinese content is value added from China in Vietnam’s exports to all destinations, from OECD estimates that run to 2024.</p>
+<p>Tariff status is as of 22 December 2026. On 14 December the two leaders signed a joint statement that talks were substantially concluded. The agreement itself is not signed. The 35% rate is a proposal, with comments due 5 January and a hearing from 25 January 2027. It would replace the current 12.5%, not add to it.</p>
+<p>The exempt share matches the exemption list to imports at six-digit HS level. Some codes are only partly exempt, so it is an upper estimate. Goods under Section 232 sector tariffs are approximated as metals, vehicles, upholstered wooden seats and kitchen cabinets.</p>
+<p>The duty estimate multiplies 2025 import values by each rate. It ignores changes in trade, prices and tariff avoidance, so it is a guide to scale and not a forecast. Import values here include freight, which overstates duty by about 4%.</p>
+<p>EU figures leave out the UK in all years.</p>
+<p>China’s exports to Vietnam are as reported by China. For 2023, the last year both reported, that figure is about a quarter higher than Vietnam’s reported imports from China.</p>
+<p>These figures show that trade moved. They do not show whether any goods were transshipped.</p>
+<p>FDI and ownership figures come from a <a href="https://www.federalreserve.gov/econres/notes/feds-notes/vietnams-export-boom-to-the-u-s-the-role-of-chinese-firms-20260717.html">Federal Reserve study</a>. FDI means announced greenfield projects in manufacturing and IT, not money spent. The amounts are rounded, and China includes Hong Kong. Its export shares leave out suspected transshipment and run to 2023.</p>
+<p>The study does not split exports for Korea, Japan or Taiwan, and no other public source was found that does.</p>
+<p>Project counts by investor come from the statistics office yearbooks for 2017 to 2025. They count FDI projects still in effect at 31 December, whatever their size. China means mainland China here, and Hong Kong had 3,226 more projects in 2025.</p>
+<p>Electronics means HS chapters 84, 85 and 90 for trade, and “high-tech electronics and equipment” for FDI. The two are close but not identical.</p>
+<p>No public source splits Chinese-owned firms’ exports across all products.</p>
+<p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. The “top 100” count in the China shift chapter ranks products by US imports from China in 2017 instead. Product names are shortened, and unclassified goods (code 9999) are left out.</p>
+</details>
+</section>
+<footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.</footer>
+<div id="tip" role="status" hidden></div>
+```
+
+```{r}
+#| results: asis
+cat('<script id="data" type="application/json">', json, '</script>\n')
+```
+
+```{=html}
+<script src="lib/d3.min.js"></script>
+<script src="chart.js"></script>
+```

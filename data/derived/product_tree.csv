@@ -1,0 +1,34 @@
+code,y2017,y2025,label,group
+"rest-Clothing, shoes and bags",6.441515015,12.220193108,Other,"Clothing, shoes and bags"
+6404,2.618271857,3.965995327,Fabric shoes,"Clothing, shoes and bags"
+6403,1.885156465,3.66413899,Leather shoes,"Clothing, shoes and bags"
+6110,2.303937111,2.515294867,Sweaters,"Clothing, shoes and bags"
+6204,1.317671589,2.130588977,Women's suits & dresses,"Clothing, shoes and bags"
+6402,1.170263431,1.968383698,Rubber & plastic shoes,"Clothing, shoes and bags"
+6104,1.658928001,1.823637068,Knitted dresses,"Clothing, shoes and bags"
+4202,1.119202895,1.486442881,Bags & luggage,"Clothing, shoes and bags"
+6203,0.918427677,1.147035158,Men's suits & trousers,"Clothing, shoes and bags"
+8471,0.957564998,34.373626515,Computers,Electronics and machinery
+8517,5.436017655,31.156416303,Phones & network gear,Electronics and machinery
+rest-Electronics and machinery,2.613451397,16.063094484,Other,Electronics and machinery
+8473,0.103601653,13.654466764,Computer parts,Electronics and machinery
+8518,0.192113008,5.644884861,Audio gear,Electronics and machinery
+8528,0.362798057,3.198909901,Monitors & TVs,Electronics and machinery
+8525,0.321909098,2.911805462,Cameras,Electronics and machinery
+8544,0.600093478,2.760853687,Cables,Electronics and machinery
+8523,0.059887045,2.120854344,Storage drives,Electronics and machinery
+8504,0.172037489,2.072816044,Chargers & transformers,Electronics and machinery
+8467,0.003244258,1.642426671,Power tools,Electronics and machinery
+8508,0.019628699,1.40898481,Vacuum cleaners,Electronics and machinery
+8443,0.997782563,1.297594876,Printers,Electronics and machinery
+8541,0.812707194,1.173152789,Solar cells & diodes,Electronics and machinery
+8542,2.167007478,1.09114669,Chips,Electronics and machinery
+rest-Food and other goods,6.336707265,20.187905724,Other,Food and other goods
+3918,7.66438e-4,2.191666567,Plastic flooring,Food and other goods
+4011,0.458237555,1.559353372,Tyres,Food and other goods
+0801,1.20273178,0.768879906,Cashews,Food and other goods
+9403,3.825217629,8.295887481,Furniture,Furniture and toys
+9401,1.434227812,6.12182178,Seats & sofas,Furniture and toys
+9504,0.011186359,4.039377024,Game consoles,Furniture and toys
+rest-Furniture and toys,0.223468946,2.420151374,Other,Furniture and toys
+9503,0.475485722,1.952914759,Toys,Furniture and toys

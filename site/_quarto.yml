@@ -1,0 +1,14 @@
+project:
+  type: default
+  output-dir: ../docs
+format:
+  html:
+    theme: none
+    minimal: true
+    embed-resources: true
+    css: style.css
+    toc: false
+    lang: en
+execute:
+  echo: false
+  warning: false
