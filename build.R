@@ -38,7 +38,7 @@ readr::write_csv(tariff_cover(d, exempt), "data/derived/tariff_cover.csv")
 readr::write_csv(bec_stages(d), "data/derived/stages.csv")
 two <- two_way(d)
 readr::write_csv(two |> left_join(codes, by = "code"), "data/derived/two_way_hs6.csv")
-readr::write_csv(chain_nodes(two, readr::read_csv("data/supply_chains.csv", col_types = "cccc"), readr::read_csv("data/hs6_names.csv", col_types = "cc")),
+readr::write_csv(chain_nodes(two, readr::read_csv("data/supply_chains.csv", col_types = "cccc"), readr::read_csv("data/hs6_names.csv", col_types = "cc"), hs2017_codes()),
                  "data/derived/chain_nodes.csv")
 
 testthat::test_dir("tests", stop_on_failure = TRUE, reporter = "summary")

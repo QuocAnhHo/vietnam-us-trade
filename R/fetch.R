@@ -55,6 +55,17 @@ hs_codes <- function(dir = "data/raw") {
     filter(nchar(code) %in% c(2, 4, 6), grepl("^[0-9]+$", code))
 }
 
+# Six-digit codes that existed in the 2017 edition of the Harmonized System.
+hs2017_codes <- function(dir = "data/raw") {
+  path <- file.path(dir, "hs2017_reference.json")
+  if (!file.exists(path)) {
+    request("https://comtradeapi.un.org/files/v1/app/reference/H5.json") |>
+      req_timeout(60) |> req_perform(path = path)
+  }
+  ids <- fromJSON(path)$results$id
+  ids[grepl("^[0-9]{6}$", ids)]
+}
+
 # Every request the report needs, as one table.
 # `featured` holds the HS4 codes that need a value for every year.
 request_plan <- function(codes, featured) {

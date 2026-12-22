@@ -22,7 +22,8 @@ two_way <- function(d) {
 }
 
 # Nodes for the supply chain charts: product groups for the overview, then the largest six-digit products in each industry.
-chain_nodes <- function(two, defs, names6, top = 6) {
+# A code created in HS 2022 has no 2017 value, which is not the same as zero trade. "Other" then holds the codes it replaced.
+chain_nodes <- function(two, defs, names6, hs2017, top = 6) {
   defs <- separate_rows(defs, prefixes, sep = " ")
   long <- pivot_longer(two, c(input, output), names_to = "side", values_to = "value")
   hits <- long |> inner_join(defs, by = "side", relationship = "many-to-many") |> filter(startsWith(code, prefixes))
@@ -33,6 +34,7 @@ chain_nodes <- function(two, defs, names6, top = 6) {
   detail <- hits |> left_join(mutate(big, big = TRUE), by = c("code", "side")) |> select(-label) |>
     left_join(names6, by = "code") |> mutate(label = ifelse(is.na(big), "Other", label), code = ifelse(is.na(big), NA, code))
   if (anyNA(detail$label)) stop("data/hs6_names.csv lacks: ", toString(unique(detail$code[is.na(detail$label)])))
-  detail <- detail |> group_by(industry, side, label, code, year) |> summarise(value = sum(value), .groups = "drop") |> wide() |> mutate(level = "hs6")
+  detail <- detail |> group_by(industry, side, label, code, year) |> summarise(value = sum(value), .groups = "drop") |> wide() |> mutate(level = "hs6") |>
+    group_by(industry, side) |> mutate(new = !is.na(code) & !code %in% hs2017, y2017 = ifelse(new | (label == "Other" & any(new)), NA, y2017)) |> ungroup() |> select(-new)
   bind_rows(groups, detail) |> arrange(level, industry, side, label == "Other", desc(y2025))
 }

@@ -99,3 +99,9 @@ test_that("supply chain data adds back to total trade", {
   k <- tapply(n$y2025, paste(n$industry, n$side, n$level), sum)
   expect_equal(unname(k[grepl("group", names(k))]), unname(k[grepl("hs6", names(k))]))
 })
+
+test_that("codes created in HS 2022 are missing in 2017, not zero", {
+  n <- readr::read_csv(file.path(root, "data/derived/chain_nodes.csv"), col_types = readr::cols(code = "c"))
+  expect_true(all(is.na(n$y2017[n$code %in% c("851713", "851779", "852491")])))
+  expect_false(anyNA(n$y2017[n$level == "group"])); expect_false(anyNA(n$y2025))
+})

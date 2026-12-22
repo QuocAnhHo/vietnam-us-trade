@@ -31,29 +31,29 @@ Clothing and shoes,output,Leather boots,0.749482098,1.005018658,hs6,640391
 Clothing and shoes,output,Other,12.148991545,17.686798113,hs6,NA
 Electronics,input,Processors,3.344119432,12.118112249,hs6,854231
 Electronics,input,Memory chips,0.404003458,12.014237286,hs6,854232
-Electronics,input,Phone parts,0,8.037283837,hs6,851779
-Electronics,input,LCD displays,0,7.152732868,hs6,852491
+Electronics,input,Phone parts,NA,8.037283837,hs6,851779
+Electronics,input,LCD displays,NA,7.152732868,hs6,852491
 Electronics,input,Computer parts,0.53121863,4.41615369,hs6,847330
 Electronics,input,Lithium batteries,0.592416505,4.400936542,hs6,850760
-Electronics,input,Other,12.420515906,29.75518648,hs6,NA
+Electronics,input,Other,NA,29.75518648,hs6,NA
 Electronics,output,Laptops,0.873319658,30.300456898,hs6,847130
 Electronics,output,Network gear,0.909988549,23.952730685,hs6,851762
 Electronics,output,Computer parts,0.097994055,13.63071283,hs6,847330
-Electronics,output,Smartphones,0,5.890721718,hs6,851713
+Electronics,output,Smartphones,NA,5.890721718,hs6,851713
 Electronics,output,Headphones,0.086191565,4.397142708,hs6,851830
 Electronics,output,Game consoles,2.73109e-4,3.753944404,hs6,950450
-Electronics,output,Other,7.721920121,16.824564473,hs6,NA
-Furniture,input,Seat parts,0,0.472880754,hs6,940199
+Electronics,output,Other,NA,16.824564473,hs6,NA
+Furniture,input,Seat parts,NA,0.472880754,hs6,940199
 Furniture,input,Furniture fittings,0.11071371,0.391746072,hs6,830242
-Furniture,input,Furniture parts,0,0.215976627,hs6,940399
+Furniture,input,Furniture parts,NA,0.215976627,hs6,940399
 Furniture,input,Hinges,0.082003219,0.195674189,hs6,830210
 Furniture,input,Plywood,0.137107214,0.179617326,hs6,441233
 Furniture,input,Plastic sheet,0.065462542,0.177416558,hs6,392190
-Furniture,input,Other,0.620713897,1.150443186,hs6,NA
+Furniture,input,Other,NA,1.150443186,hs6,NA
 Furniture,output,Upholstered sofas,0.781575271,4.095028617,hs6,940161
 Furniture,output,Tables & shelves,1.234340674,2.635316566,hs6,940360
 Furniture,output,Bedroom furniture,1.912565759,2.118008418,hs6,940350
 Furniture,output,Kitchen furniture,0.059468557,1.152922368,hs6,940340
 Furniture,output,Metal furniture,0.15232231,0.959569219,hs6,940320
-Furniture,output,Office chairs,0,0.434225318,hs6,940139
-Furniture,output,Other,0.40868306099999996,1.594945221,hs6,NA
+Furniture,output,Office chairs,NA,0.434225318,hs6,940139
+Furniture,output,Other,NA,1.594945221,hs6,NA
