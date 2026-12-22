@@ -15,6 +15,7 @@ Rebuild with `Rscript build.R` (needs R, Quarto and the packages httr2, jsonlite
 - `R/analysis.R` calculates the figures. Results go to `data/derived`.
 - `tests/` checks totals, including against the US Census release.
 - `site/` holds the page, styles and charts. The finished page is `docs/index.html`.
+- On touch screens the page is a deck: one swipe moves one slide. `site/chart.js` marks the slides and `site/style.css` (last block) sets the stops.
 - GitHub Pages serves the `docs` folder of the `main` branch.
 
 Data sources: UN Comtrade, US Census Bureau, National Statistics Office of Vietnam, OECD, USTR and the Federal Reserve Board. Notes on typed-in figures are in `data/external/README.md`.

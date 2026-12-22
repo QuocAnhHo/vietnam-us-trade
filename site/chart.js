@@ -65,6 +65,32 @@ rank: ["Largest US goods deficits by country", "Scroll to move through the years
   sectors2: ["How much of FDI and trade growth is electronics?", "Each bar is 100% of its own total. FDI is announced manufacturing and IT projects, approximate."],
   owners: ["Vietnam’s trade by firm ownership", "Exports exclude suspected transshipment."]
 };
+const NTH = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
+// On a touch screen the page is a deck: scroll snapping (style.css) stops on every slide, so one swipe moves one slide.
+const touch = matchMedia("(pointer: coarse)"), roomy = matchMedia("(max-width: 820px), (min-height: 600px)");
+const setDeck = () => document.documentElement.classList.toggle("deck", touch.matches && roomy.matches);
+setDeck(); [touch, roomy].forEach(q => q.addEventListener("change", setDeck));
+const deck = () => document.documentElement.classList.contains("deck");
+if (touch.matches) {
+  // The ranking is one long scroll with a mouse. Here each stop is its own slide.
+  const scrub = document.querySelector(".step.scrub");
+  scrub.replaceWith(...[2017, 2019, 2021, 2023, 2025, 2026].map(yr => {
+    const e = scrub.cloneNode(true); e.classList.remove("scrub"); e.dataset.year = yr; e.querySelector("p").innerHTML = rankCaption(yr); return e;
+  }));
+  // Text sections between chapters become one slide per heading.
+  document.querySelectorAll(".aside").forEach(a => {
+    let box; [...a.children].forEach(c => { if (c.tagName === "H3") { box = document.createElement("div"); a.append(box); } box.append(c); });
+  });
+  const intro = document.createElement("div"), ex = document.getElementById("explore");
+  intro.className = "cover"; intro.append(ex.querySelector(".sub"), ex.querySelector(".lede")); ex.prepend(intro);
+  document.querySelectorAll(".chapter > h2").forEach(h => h.classList.add("cover"));
+  document.getElementById("notes").append(document.querySelector("footer"));
+  const slides = document.querySelectorAll("header, .cover, .aside > div, #explore figure, #detail, #notes");
+  // A slide taller than the screen gets a second stop at its end, so nothing is out of reach.
+  const fit = new ResizeObserver(es => es.forEach(({ target: e }) => e.classList.toggle("long", e.offsetHeight > innerHeight - 40)));
+  slides.forEach(e => { e.classList.add("slide"); e.append(Object.assign(document.createElement("i"), { className: "tail" })); fit.observe(e); });
+}
+
 // Each chapter has its own pinned chart. The names below always point at the one being drawn.
 const stages = [...document.querySelectorAll(".scrolly")].map(el => {
   const steps = [...el.querySelectorAll(".step")];
@@ -428,7 +454,6 @@ function gap(g, animate) {
 }
 
 // Bars that re-rank as the reader scrolls through the years.
-const NTH = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 function rankCaption(yr) {
   const all = deficits.filter(q => q.year === yr).sort((a, b) => b.deficit - a.deficit), at = all.findIndex(q => q.country === "Vietnam");
   return `In ${yr === 2026 ? "the first ten months of 2026" : yr}, <b class="vn">Vietnam</b> ranked ${NTH[at]}, at $${Math.round(all[at].deficit / 1e3)}bn.`;
@@ -620,12 +645,13 @@ function rivals(g, deal, animate) {
   s.select("line").transition(T).attr("x2", d => x(d.v)); s.select("circle").transition(T).attr("cx", d => x(d.v)); s.select(".v").text(d => `${d.v}%`).transition(T).attr("x", d => x(d.v) + 16);
 }
 
+const BRIEF = { "Computers and phones": "Computers, phones", "Other electronics and machinery": "Other electronics", "Clothing and textiles": "Clothing, textiles", "Furniture and lighting": "Furniture, lighting", "Toys, games and sports": "Toys, sports", "Food and farm goods": "Food, farm goods" };
 function bill(g, animate) {
   const small = W < 480, R = [[12.5, "Now"], [20, "Deal"], [35, "No deal"]], P = [...PRODUCTS].filter(p => p.n !== "Computers and parts" && p.n !== "Phones and network gear").sort((a, b) => (a.n === "All other goods") - (b.n === "All other goods") || b.covered - a.covered), rows = [{ n: "Computers and phones", covered: d3.sum(PRODUCTS.filter(p => !P.includes(p)), p => p.covered) }, ...P];
   const l = small ? 116 : 236, top = 50, foot = 46, rh = (H - top - foot) / rows.length, cw = (W - l) / 3, rad = d3.scaleSqrt([0, 12.6], [0, Math.min(rh * .49, cw * .46)]);
   R.forEach(([v, n], j) => { const t = g.append("text").attr("text-anchor", "middle").attr("y", 14); t.append("tspan").attr("x", l + cw * (j + .5)).text(n); t.append("tspan").attr("x", l + cw * (j + .5)).attr("dy", 20).attr("font-weight", 700).style("font-size", "18px").text(`${v}%`); });
   rows.forEach((p, i) => {
-    const y = top + (i + .5) * rh, words = small && p.n.length > 16 ? [p.n.slice(0, p.n.lastIndexOf(" ", 17)), p.n.slice(p.n.lastIndexOf(" ", 17) + 1)] : [p.n], t = g.append("text").style("font-size", small ? "12.5px" : "14px");
+    const y = top + (i + .5) * rh, low = small && rh < 28, words = low ? [BRIEF[p.n] || p.n] : small && p.n.length > 16 ? [p.n.slice(0, p.n.lastIndexOf(" ", 17)), p.n.slice(p.n.lastIndexOf(" ", 17) + 1)] : [p.n], t = g.append("text").style("font-size", low ? "11.5px" : small ? "12.5px" : "14px");
     g.append("line").attr("class", "grid").attr("x1", l).attr("x2", W).attr("y1", y).attr("y2", y);
     words.forEach((w, z) => t.append("tspan").attr("x", 0).attr("y", y + 5 + (z - (words.length - 1) / 2) * 15).text(w));
     R.forEach(([v, n], j) => {
@@ -676,7 +702,8 @@ function chain(g, scene, animate) {
   const nodes = chains.filter(n => n.level === (one ? "hs6" : "group") && INDS.includes(n.industry)), top = 48, bar = 8, gap = 6;
   const side = f => INDS.flatMap(i => nodes.filter(n => n.side === f && n.industry === i)), L = side("input"), R = side("output");
   // Short charts put the name and value on one line.
-  const slot = Math.min(small ? 34 : 38, (H - top) * .82 / Math.max(L.length, R.length)), flat = slot < 29, lw = small ? 108 : flat ? 222 : 188;
+  const short = n => small ? n.label.replace("Batteries & circuit boards", "Batteries, boards").replace("Phone & computer parts", "Device parts").replace("Phones & network gear", "Phones, network").replace("Shoe parts & leather", "Shoe parts").replace("Audio, TVs & cameras", "Audio & TVs").replace("Rubber & plastic shoes", "Rubber shoes").replace("Other components", "Other parts").replace("Consoles & storage", "Consoles, SSDs").replace("Upholstered sofas", "Sofas").replace("Furniture fittings", "Fittings").replace("Bedroom furniture", "Beds").replace("Kitchen furniture", "Kitchen").replace("Stretch knit fabric", "Stretch fabric") : n.label;
+  const slot = Math.min(small ? 34 : 38, (H - top) * .82 / Math.max(L.length, R.length)), flat = slot < 29, tiny = small && flat ? 10.5 : 13, lw = small && flat ? 10 + d3.max(nodes, n => textWidth(`${short(n)} `, tiny, 600) + textWidth(money(n.y2025), tiny, 400)) : small ? 108 : flat ? 222 : 188;
   // The largest scale at which every node keeps room for its label.
   let k = 20; const tall = a => d3.sum(a, n => Math.max(slot, n.y2025 * k + gap));
   const tot = (a, i) => d3.sum(a.filter(n => n.industry === i), n => n.y2025), mids = () => d3.sum(INDS, i => Math.max(tot(L, i), tot(R, i)) * k) + 28 * INDS.length;
@@ -695,13 +722,13 @@ function chain(g, scene, animate) {
     PL.filter(n => n.industry === ind).forEach(n => { left.append("path").attr("d", band(xl + bar, n.y, xm, yi, n.h)).attr("fill", C.cn).attr("fill-opacity", .62).on("pointermove", tip(n)).on("pointerleave", hideTip); yi += n.y2025 * k; });
     PR.filter(n => n.industry === ind).forEach(n => { left.append("path").attr("d", band(xm + 10, yo, xr, n.y, n.h)).attr("fill", C.vn).attr("fill-opacity", .62).on("pointermove", tip(n)).on("pointerleave", hideTip); yo += n.y2025 * k; });
     left.append("rect").attr("x", xm).attr("y", my).attr("width", 10).attr("height", Math.max(3, heights[i])).attr("rx", 3).attr("fill", "var(--ink)");
-    if (!one) g.append("text").attr("class", "h").attr("x", W / 2).attr("y", my - 7).attr("text-anchor", "middle").attr("font-weight", 700).style("font-size", small ? "12px" : "14px").text(ind);
+    if (!one) g.append("text").attr("class", "h").attr("x", W / 2).attr("y", my - 7).attr("text-anchor", "middle").attr("font-weight", 700).style("font-size", small ? "11px" : "14px").text(small && ind.startsWith("Clothing") ? "Clothing" : ind);
     my += heights[i] + space;
   });
   [[PL, xl, tl, "end", C.cn], [PR, xr, tr, "start", C.vn]].forEach(([a, bx, tx, anchor, c]) => a.forEach(n => {
     left.append("rect").attr("x", bx).attr("y", n.y).attr("width", bar).attr("height", n.h).attr("rx", 2).attr("fill", c);
-    const t = g.append("text").attr("text-anchor", anchor).style("font-size", small ? "12px" : "14px"), mid = n.y + n.h / 2, name = small ? n.label.replace("Batteries & circuit boards", "Batteries, boards").replace("Phone & computer parts", "Device parts").replace("Phones & network gear", "Phones, network").replace("Shoe parts & leather", "Shoe parts").replace("Audio, TVs & cameras", "Audio & TVs").replace("Rubber & plastic shoes", "Rubber shoes").replace("Other components", "Other parts").replace("Consoles & storage", "Consoles, SSDs").replace("Upholstered sofas", "Sofas").replace("Furniture fittings", "Fittings").replace("Bedroom furniture", "Beds").replace("Kitchen furniture", "Kitchen").replace("Stretch knit fabric", "Stretch fabric") : n.label;
-    if (flat) { t.style("font-size", "13px").attr("x", tx).attr("y", mid + 4); t.append("tspan").attr("font-weight", 600).text(`${name} `); t.append("tspan").attr("class", "m").text(money(n.y2025)); return; }
+    const t = g.append("text").attr("text-anchor", anchor).style("font-size", small ? "12px" : "14px"), mid = n.y + n.h / 2, name = short(n);
+    if (flat) { t.style("font-size", `${tiny}px`).attr("x", tx).attr("y", mid + 4); t.append("tspan").attr("font-weight", 600).text(`${name} `); t.append("tspan").attr("class", "m").style("font-size", `${tiny}px`).text(money(n.y2025)); return; }
     t.append("tspan").attr("x", tx).attr("y", mid - 2).attr("font-weight", 600).text(name); t.append("tspan").attr("x", tx).attr("dy", small ? 14 : 16).attr("class", "m").text(`${money(n.y2025)}${n.code ? (small ? "" : ` · HS ${n.code}`) : ""}`);
   }));
 }
@@ -759,25 +786,27 @@ function draw(st, animate) {
 const links = [...document.querySelectorAll("nav a")];
 let here = null;
 function onScroll() {
-  const mark = innerWidth <= 820 ? innerHeight * .82 : innerHeight * .55;
+  const cards = deck(), page = innerWidth <= 820 ? innerHeight * .82 : innerHeight * .55;
   for (const st of stages) {
+    // In the deck a caption takes over once it is halfway into its place below the chart.
+    const mark = cards && innerWidth <= 820 ? 48 + st.el.firstElementChild.offsetHeight + st.steps[0].offsetHeight / 2 : page;
     let on = st.steps[0];
     for (const s of st.steps) if (s.getBoundingClientRect().top <= mark) on = s;
     st.steps.forEach(s => s.classList.toggle("on", s === on));
-    const box = st.el.getBoundingClientRect(), seen = box.top < innerHeight && box.bottom > 0;
+    const box = st.el.getBoundingClientRect(), seen = box.top < innerHeight * (cards ? .7 : 1) && box.bottom > 0;
     // A chapter plays its first chart when it comes into view.
     const first = seen && !st.seen && st.W;
     if (first) st.seen = true;
     // One long step holds the ranking, and the scroll position picks the year.
     let turned = false;
     if (on.dataset.scene === "rank") {
-      const b = on.getBoundingClientRect(), yr = Math.max(2017, Math.min(2026, 2017 + Math.floor((mark - b.top) / b.height * 11)));
-      if (yr !== st.year) { st.year = yr; turned = true; on.querySelector("p").innerHTML = rankCaption(yr); }
+      const b = on.getBoundingClientRect(), yr = +on.dataset.year || Math.max(2017, Math.min(2026, 2017 + Math.floor((mark - b.top) / b.height * 11)));
+      if (yr !== st.year) { st.year = yr; turned = true; if (!on.dataset.year) on.querySelector("p").innerHTML = rankCaption(yr); }
     }
     if (on.dataset.scene !== st.scene || first || turned) { if (first) st.group = ""; st.scene = on.dataset.scene; if (st.W) draw(st, seen); }
   }
   let now = links[0];
-  for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top <= mark) now = a;
+  for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top <= (cards ? innerHeight / 2 : page)) now = a;
   if (now !== here) {
     here = now; links.forEach(a => a === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
     const bar = now.parentElement; bar.scrollTo({ left: now.offsetLeft - bar.clientWidth / 2 + now.offsetWidth / 2, behavior: still ? "auto" : "smooth" });
