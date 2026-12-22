@@ -39,7 +39,7 @@ h3{font-size:16px}
 #detail{position:sticky;top:72px;scroll-margin-top:64px}#detail select{width:100%}#official{color:var(--mute);font-size:13px;line-height:1.45;min-height:38px;margin:8px 0 22px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 details{border-top:1px solid var(--rule);padding:4px 0}summary{cursor:pointer;line-height:44px;font-weight:600}details p{max-width:68ch;color:var(--mute);margin:0 0 12px}
-footer{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;color:var(--mute);font-size:13px}
+footer{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;color:var(--mute);font-size:13px;line-height:1.6}footer a{color:inherit}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;font-size:14px;max-width:260px;white-space:pre-line}
 .aside{max-width:1240px;margin:auto;padding:4vh max(4vw,16px) 0}.aside h3{font-size:22px;margin:0 0 16px}.aside a{color:inherit}
 .ladder{list-style:none;margin:0 0 48px;padding:0}.ladder li{display:grid;grid-template-columns:130px 220px minmax(0,1fr);gap:4px 24px;align-items:baseline;padding:14px 0;border-top:1px solid var(--rule)}.ladder b{font-size:26px;line-height:1.1}.ladder .when{font-weight:600}.ladder .open b{color:var(--mute)}

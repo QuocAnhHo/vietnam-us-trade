@@ -228,7 +228,7 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. The “top 100” count in the China shift chapter ranks products by US imports from China in 2017 instead. Product names are shortened, and unclassified goods (code 9999) are left out.</p>
 </details>
 </section>
-<footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.</footer>
+<footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.<br>Built with <a href="https://www.r-project.org/">R</a> (data and analysis), <a href="https://quarto.org/">Quarto</a> (page) and <a href="https://d3js.org/">D3</a> (charts). <a href="https://github.com/QuocAnhHo/vietnam-us-trade">Code and data on GitHub</a>.</footer>
 <div id="tip" role="status" hidden></div>
 ```
 
