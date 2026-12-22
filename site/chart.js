@@ -69,8 +69,8 @@ const SCENES = {
   flow17: ["Goods trade flows, 2017", "Band height: trade value"],
   flow25: ["Goods trade flows, 2025 against 2017", "Band height: trade value. Not all of Vietnam’s imports from China feed its exports to the US."],
   investors: ["Active FDI projects in Vietnam by investor", "Percentages are shares of all FDI projects in 2025. China excludes Hong Kong. Counts show the number of projects, not their size."],
-  capital: ["Registered FDI capital in Vietnam by investor, billion dollars", "Running total for active projects at year end, not money spent. Any % is a share of all investors in 2025. China excludes Hong Kong."],
-  fdi: ["Chinese FDI and Vietnam’s goods trade, 2017 = 100", "FDI: registered capital of active projects, a running total and not money spent. Trade is a yearly flow. China excludes Hong Kong."],
+  capital: ["Registered FDI capital in Vietnam by investor, billion dollars", "Cumulative capital of all active projects at year end, not money spent. Any % is a share of all investors in 2025. China excludes Hong Kong."],
+  fdi: ["Chinese FDI and Vietnam’s goods trade, 2017 = 100", "Registered FDI is cumulative: all active projects at each year end, including those from before 2017. It is not money spent. Trade is yearly. China excludes Hong Kong."],
   sectors1: ["Electronics and machinery in FDI and trade growth", "Each bar is 100% of its own total. Trade: HS chapters 84, 85 and 90. FDI: high-tech electronics; announced, not spent; approximate; includes Hong Kong."],
   sectors2: ["Electronics and machinery in FDI and trade growth", "Each bar is 100% of its own total. Trade: HS chapters 84, 85 and 90. FDI: high-tech electronics; announced, not spent; approximate; includes Hong Kong."],
   owners: ["Vietnam’s trade by firm ownership", "Estimates by the study. The data ends in 2023. Exports exclude suspected transshipment. China includes Hong Kong."]
@@ -251,7 +251,7 @@ const firm = m => firms.filter(f => f.measure === m);
 function fdiIndex(g, animate) {
   const small = W < 480, m = { t: 24, r: small ? 134 : 184, b: 32, l: 40 }, yrs = d3.range(2017, 2026), x = d3.scaleLinear([2017, 2025], [m.l, W - m.r]), y = d3.scaleLinear([0, 440], [H - m.b, m.t]);
   const cap = yr => projects.find(p => p.investor === "China" && p.year === yr).capital / 1e3, flow = k => yr => year(yr)[k] / 1e9;
-  const S = [["US imports from Vietnam", ["US imports", "from Vietnam"], C.vn, flow("vietnam_us")], ["Chinese registered FDI", ["Chinese", "registered FDI"], "var(--ink)", cap], ["China’s exports to Vietnam", ["China’s exports", "to Vietnam"], C.cn, flow("china_vietnam")]];
+  const S = [["US imports from Vietnam, in the year", ["US imports", "from Vietnam"], C.vn, flow("vietnam_us")], ["Chinese registered FDI, cumulative", ["Chinese registered", "FDI, cumulative"], "var(--ink)", cap], ["China’s exports to Vietnam, in the year", ["China’s exports", "to Vietnam"], C.cn, flow("china_vietnam")]];
   const idx = (f, yr) => 100 * f(yr) / f(2017), usd = v => `$${Math.round(v)}bn`, gap = small ? 52 : 62;
   frame(g, x, y, m, [2017, 2021, 2025], [0, 100, 200, 300, 400]);
   const at = S.map(q => y(idx(q[3], 2025))); at[2] = Math.max(at[2], at[1] + gap / 2 + 4); at[1] = at[2] - gap; at[0] = Math.min(at[0], at[1] - gap);
@@ -262,7 +262,7 @@ function fdiIndex(g, animate) {
     body.append("circle").attr("cx", x(2025)).attr("cy", y(idx(f, 2025))).attr("r", 5.5).attr("fill", c);
     const t = g.append("text").attr("y", at[i]), lx = x(2025) + 14;
     t.append("tspan").attr("x", lx).attr("font-weight", 700).style("font-size", small ? "14px" : "19px").style("fill", c).text(`${usd(f(2017))} to ${usd(f(2025))}`);
-    (small ? words : [words.join(" ")]).forEach((w, k) => t.append("tspan").attr("x", lx).attr("dy", k ? 14 : small ? 15 : 18).style("font-size", small ? "12px" : "13.5px").text(w));
+    (small || i === 1 ? words : [words.join(" ")]).forEach((w, k) => t.append("tspan").attr("x", lx).attr("dy", k ? (small ? 14 : 16) : small ? 15 : 18).style("font-size", small ? "12px" : "13.5px").text(w));
     appear(t, 1500, animate);
   });
   hoverYear(g, x, 2017, 2025, yr => `${yr}\n${S.map(([n, , , f]) => `${n} $${f(yr).toFixed(1)}bn, index ${Math.round(idx(f, yr))}`).join("\n")}`, m);
@@ -841,7 +841,7 @@ addEventListener("scroll", () => { hideTip(); if (!tick) tick = requestAnimation
 const ALL = { code: "ALL", label: "All products", official: "Total US goods imports, all HS headings." };
 const rows = [ALL, ...products], pick = document.getElementById("pick"), YRS = d3.range(2010, 2026);
 rows.forEach(d => pick.add(new Option(d.label, d.code)));
-pick.value = "8517";
+pick.value = ALL.code;
 const small = () => innerWidth <= 820;
 
 // Colour runs from China's orange, through neutral, to Vietnam's teal.
