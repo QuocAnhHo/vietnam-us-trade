@@ -12,6 +12,22 @@ yearly_flows <- function(d) {
   bind_rows(us, cn) |> pivot_wider(names_from = flow, values_from = value) |> arrange(year)
 }
 
+# The same four flows as each side reports them, in billion dollars. "partner" is UN Comtrade (reported by the US or China),
+# "census" is the US Census customs basis, and "vietnam" is Vietnam's statistics office.
+reported_by <- function(d, flows, census, vietnam) {
+  one <- function(set_name, name) d |> filter(set == set_name) |> transmute(year, flow = name, source = "partner", value = value / 1e9)
+  bind_rows(
+    flows |> transmute(year, flow = "vietnam_us", source = "partner", value = vietnam_us / 1e9),
+    flows |> transmute(year, flow = "china_vietnam", source = "partner", value = china_vietnam / 1e9),
+    one("us_exports_vn", "us_vietnam"), one("cn_imports_vn", "vietnam_china"),
+    census |> transmute(year, flow = "vietnam_us", source = "census", value = imports / 1e3),
+    census |> transmute(year, flow = "us_vietnam", source = "census", value = exports / 1e3),
+    vietnam |> filter(group %in% c("US", "China")) |>
+      transmute(year, flow = case_when(group == "US" & flow == "exports" ~ "vietnam_us", group == "US" ~ "us_vietnam", flow == "exports" ~ "vietnam_china", TRUE ~ "china_vietnam"),
+                source = "vietnam", value = value / 1e3)
+  ) |> filter(year >= 2015) |> arrange(flow, source, year)
+}
+
 # Shares of US imports by HS4 product. HS 9999 ("not specified") is excluded.
 product_shares <- function(d) {
   who <- c(`0` = "world", `156` = "china", `704` = "vietnam")

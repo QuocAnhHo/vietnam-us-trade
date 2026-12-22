@@ -39,6 +39,10 @@ deficits <- read("derived/us_deficits.csv") |> filter(year %in% c(2017, 2025)) |
 stopifnot(latest$country[1] == "Vietnam", latest$year[1] == 2026)
 monthly <- read("derived/us_monthly.csv") |> filter(country == "Vietnam", year >= 2025)
 vntrade <- read("external/vietnam_trade.csv")
+reported <- read("derived/reported_by.csv")
+rp <- \(f, src, y = 2025) reported$value[reported$flow == f & reported$source == src & reported$year == y]
+us_gap <- \(y) rp("vietnam_us", "census", y) - rp("us_vietnam", "census", y)
+cn_gap <- \(y) rp("china_vietnam", "partner", y) - rp("vietnam_china", "partner", y)
 partners <- read("external/trade_partners.csv")
 stopifnot(partners$partner[which.max(partners$exports)] == "US", partners$partner[which.max(partners$imports)] == "China")
 psh <- \(who, flow) partners[[flow]][partners$partner == who] / sum(partners[[flow]])
@@ -66,7 +70,7 @@ INDS <- c("Electronics", "Clothing and shoes", "Furniture")
 deals <- read("external/announced_deals.csv")
 stopifnot(abs(sum(deals$value) - 20) < .01)
 added <- \(y) content$value[content$activity == "_T" & content$source == "VNM" & content$year == y] / 1e3
-json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matched, deals = deals, yearly = yearly, deficits = deficits, monthly = monthly, vntrade = vntrade, partners = partners, content = content, tree = tree, cover = cover, rates = rates, timeline = timeline, flows = flows, products = products, history = history, firms = firms, growth = growth, projects = projects), digits = 6, na = "null")
+json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matched, deals = deals, yearly = yearly, deficits = deficits, monthly = monthly, vntrade = vntrade, reported = reported, partners = partners, content = content, tree = tree, cover = cover, rates = rates, timeline = timeline, flows = flows, products = products, history = history, firms = firms, growth = growth, projects = projects), digits = 6, na = "null")
 ```
 
 ```{=html}
@@ -78,14 +82,17 @@ json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matche
 #| results: asis
 card <- \(id, label, value, note) sprintf('<a class="stat" href="#%s"><span>%s</span><b>%s</b><small>%s</small></a>', id, label, value, note)
 cat('<div class="stats">',
-  card("gap", "US goods deficit with Vietnam", sprintf("$%.0fbn", latest$deficit[1] / 1e3), "January to October 2026"),
-  card("shift", "US imports from Vietnam", sprintf("%.1f&times;", b$vietnam_us / a$vietnam_us), "2025 against 2017"),
+  card("gap", "US goods deficit with Vietnam", sprintf("$%.0fbn", latest$deficit[1] / 1e3), "January to October 2026, US data&#42;"),
+  card("shift", "US imports from Vietnam", sprintf("%.1f&times;", b$vietnam_us / a$vietnam_us), sprintf("2025 against 2017, US data&#42;. Vietnam reports %.1f&times;", rp("vietnam_us", "vietnam") / rp("vietnam_us", "vietnam", 2017))),
   card("chain-goods", "Inputs in China&rsquo;s exports to Vietnam", pct(use("from_china", "inputs")), "Materials and parts, 2025"),
-  card("tariffs", "Additional US duty, December 2026", "12.5%", "Up to 35% proposed"), '</div></header>\n', sep = "")
+  card("tariffs", "Additional US duty, December 2026", "12.5%", "Up to 35% proposed"), '</div>',
+  sprintf('<p class="aster" id="reported">&#42; Vietnam, the US and China report different figures for the same trade. For 2025, the US reports $%.0fbn of imports from Vietnam, and Vietnam $%.0fbn of exports to the US. Common reasons: freight and insurance (counted in imports, not exports), goods shipped through a third place such as Hong Kong, and different rules on origin and destination. This report notes both where they differ. <a href="https://comtradeapi.un.org/files/v1/app/wiki/xviii.-UNSD-Asymmetries-in-bilateral-trade-statistics.pdf">UN guidance</a></p>',
+    rp("vietnam_us", "partner"), rp("vietnam_us", "vietnam")), '</header>\n', sep = "")
 ```
 
 ```{r}
 #| results: asis
+also <- \(...) sprintf("<small>%s</small>", sprintf(...))  # What the other side reports, in smaller type
 step <- \(scene, text) sprintf('<div class="step" data-scene="%s"><p>%s</p></div>\n', scene, text)
 chapter <- \(id, title, ...) cat(sprintf('<section class="chapter" id="%s"><h2>%s</h2><div class="scrolly"><figure class="stage"><h3 class="chart-title" id="t-%s" aria-live="polite"></h3><svg class="chart" role="img" aria-labelledby="t-%s"></svg><figcaption class="chart-note"></figcaption></figure><div class="steps">\n', id, title, id, id), ..., '</div></div></section>\n', sep = "")
 v <- '<b class="vn">Vietnam</b>'; ch <- '<b class="cn">China</b>'
@@ -96,15 +103,15 @@ nth <- function(y, when) {
 }
 chapter("gap", "In 2026, the largest US goods deficit is with Vietnam",
   step("history", sprintf("In 1994 the US lifted its embargo. Trade with %s was then $%.0f million. In 2025 it was $%.0fbn.", v, total[yearly$year == 1994], total[yearly$year == 2025] / 1e3)),
-  step("gap", sprintf("From 2017 to 2025, US exports nearly doubled, but US imports more than quadrupled. The deficit reached $%.0fbn.", with(yearly[yearly$year == 2025, ], imports - exports) / 1e3)),
+  step("gap", paste0(sprintf("From 2017 to 2025, US exports nearly doubled, but US imports more than quadrupled. The deficit reached $%.0fbn.", with(yearly[yearly$year == 2025, ], imports - exports) / 1e3), also("Vietnam reports a $%.0fbn surplus.", bal("US", 2025)))),
   step("rank2017", nth(2017, "In 2017")),
   step("rank2025", nth(2025, "In 2025")),
   step("rank2026", nth(2026, "In the first ten months of 2026")))
 chapter("world", "Vietnam runs a surplus with the US and a deficit with China",
   step("partner1", sprintf("The US is %s&rsquo;s largest export market. It took %s of goods exports in 2025, against %s for %s.", v, pct(psh("US", "exports")), pct(psh("China", "exports")), ch)),
   step("partner2", sprintf("%s is the largest source of imports, with %s of the total. The US supplied %s.", ch, pct(psh("China", "imports")), pct(psh("US", "imports")))),
-  step("world15", sprintf("In 2015, Vietnam had a $%.0fbn surplus with the US and a $%.0fbn deficit with %s.", bal("US", 2015), -bal("China", 2015), ch)),
-  step("world25", sprintf("By 2025, the surplus with the US was $%.0fbn. The deficit with %s was $%.0fbn.", bal("US", 2025), ch, -bal("China", 2025))),
+  step("world15", sprintf("In 2015, Vietnam had a $%.0fbn surplus with the US and a $%.0fbn deficit with %s.", bal("US", 2015), -bal("China", 2015), ch) |> paste0(also("The US reported a $%.0fbn deficit, and China a $%.0fbn surplus.", us_gap(2015), cn_gap(2015)))),
+  step("world25", sprintf("By 2025, the surplus with the US was $%.0fbn. The deficit with %s was $%.0fbn.", bal("US", 2025), ch, -bal("China", 2025)) |> paste0(also("The US reports a $%.0fbn deficit, and China a $%.0fbn surplus.", us_gap(2025), cn_gap(2025)))),
   step("balance", "Since 2018, the two balances have widened together."),
   step("gains", sprintf("In 2025, foreign-invested firms recorded a $%.0fbn goods surplus, and domestic firms a $%.0fbn deficit.", bal("Foreign-invested", 2025), -bal("Domestic", 2025))))
 chapter("products", "Computers and phones lead US imports from Vietnam",
@@ -138,8 +145,8 @@ cat(sprintf('<section id="explore">
 <label for="pick">Product</label><select id="pick"></select>
 <p id="official"></p>
 <h3>Share of US imports</h3><svg id="share" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports</p>
-<h3 id="inputs-title">China’s exports of this product to Vietnam</h3><svg id="cols" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, China-reported exports</p>
-<h3 id="us-title">Vietnam’s exports of this product to the US</h3><svg id="cols-us" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports. Both charts use the same scale.</p>
+<h3 id="inputs-title">China’s exports of this product to Vietnam</h3><svg id="cols" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, China-reported exports<span id="cn-other"></span></p>
+<h3 id="us-title">Vietnam’s exports of this product to the US</h3><svg id="cols-us" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports. Both charts use the same scale.<span id="us-other"></span></p>
 </div>
 </div>
 <div class="sr"><table id="table"></table></div>
@@ -212,7 +219,7 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>Each chart links to its data as a CSV file. The code and all files are on <a href="https://github.com/QuocAnhHo/vietnam-us-trade">GitHub</a>.</p>
 <p>This report describes how trade and investment changed. It does not measure how much of the change was caused by tariffs, investment, demand or prices.</p>
 <p>Values are current US dollars from UN Comtrade. US imports are as reported by the US on a CIF basis (cost, insurance and freight), so they run about 4% above US Census customs-value figures for Vietnam.</p>
-<p>Charts of the US deficit and monthly trade use US Census figures on a customs basis, which leave out freight and insurance. Vietnam’s own statistics give smaller US figures, because they value exports at its border and record some goods under other destinations.</p>
+<p>Charts of the US deficit and monthly trade use US Census figures on a customs basis, which leave out freight and insurance.</p>
 <p>The supply chain charts pair China-reported exports to Vietnam with US-reported imports from Vietnam. Materials and parts are the UN’s intermediate goods. Fuel for vehicles, passenger cars and unclassified goods are left out of both groups. The industry groups list HS codes in <code>data/supply_chains.csv</code>.</p>
 <p>These patterns fit Chinese inputs being made into goods for the US, but customs data cannot follow a shipment. Some inputs go into goods for other markets or for Vietnam itself, and Vietnam also buys parts from Korea, Taiwan and Japan.</p>
 <p>How much could be re-export of the same product? For each six-digit HS code, take the smaller of China’s exports to Vietnam and US imports from Vietnam. The sum is `r sprintf("$%.0fbn, or %s", overlap * sum(two$output), pct(overlap))` of US imports from Vietnam in 2025. This matches product codes and values, not actual goods, so it is an illustration. It is neither an estimate of re-exports nor an upper limit, because goods can change code or price on the way.</p>
@@ -223,7 +230,8 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>The duty estimate multiplies 2025 import values by each rate. It ignores changes in trade, prices and tariff avoidance, so it is a guide to scale and not a forecast. Import values here include freight, which overstates duty by about 4%.</p>
 <p>EU figures leave out the UK in all years.</p>
 <p>The partner treemaps use preliminary 2025 figures from Vietnam’s statistics office. Partners it does not list, `r sprintf("%.0f%% of exports and %.0f%% of imports", 100 * psh("Not listed", "exports"), 100 * psh("Not listed", "imports"))`, are counted in “Rest of the world”.</p>
-<p>China’s exports to Vietnam are as reported by China. For 2023, the last year both reported, that figure is about a quarter higher than Vietnam’s reported imports from China.</p>
+<p>Vietnam’s balances and trade by partner use its statistics office. UN Comtrade holds the same series, and the two agree to within 1%, but it stops at 2023. Partners’ own 2025 reports to UN Comtrade cannot fill the gap, because Taiwan, Russia and the UAE are missing. They are shown for the US and China only.</p>
+<p>For 2025, China reports `r sprintf("$%.0fbn", rp("china_vietnam", "partner"))` of exports to Vietnam, and Vietnam `r sprintf("$%.0fbn", rp("china_vietnam", "vietnam"))` of imports from China. In the other direction, China reports `r sprintf("$%.0fbn", rp("vietnam_china", "partner"))` of imports and Vietnam `r sprintf("$%.0fbn", rp("vietnam_china", "vietnam"))` of exports. Vietnam values exports without freight and insurance (FOB) and imports with them (CIF).</p>
 <p>These figures show that trade moved. They do not show whether any goods were transshipped.</p>
 <p>The registered capital charts use the statistics office yearbooks. They show the total registered capital of FDI projects still in effect at 31 December, which is a commitment and not money spent. China means mainland China. Hong Kong had `r sprintf("$%.0fbn", capital("Hong Kong", 2025))` more in 2025, and Chinese firms also invest through it. In the chart with trade, registered capital is cumulative, including projects from before 2017, and trade is a yearly flow, so compare the growth and not the levels.</p>
 <p>The sector and ownership figures come from a <a href="https://www.federalreserve.gov/econres/notes/feds-notes/vietnams-export-boom-to-the-u-s-the-role-of-chinese-firms-20260717.html">Federal Reserve study</a>. FDI means announced greenfield projects in manufacturing and IT, not money spent. The amounts are rounded, China includes Hong Kong, and they are not comparable with registered capital. Its export shares leave out suspected transshipment and run to 2023.</p>

@@ -1,5 +1,5 @@
 {
-const { flows, products, history, firms, growth, projects, yearly, deficits, monthly, vntrade, partners, content, tree, cover, rates, timeline, stages: bec, chains, matched, deals } = JSON.parse(document.getElementById("data").textContent);
+const { flows, products, history, firms, growth, projects, yearly, deficits, monthly, vntrade, reported, partners, content, tree, cover, rates, timeline, stages: bec, chains, matched, deals } = JSON.parse(document.getElementById("data").textContent);
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const C = { us: "var(--us)", cn: "var(--cn)", vn: "var(--vn)" };
 const tip = document.getElementById("tip");
@@ -16,15 +16,18 @@ const NSO = '<a href="https://www.nso.gov.vn/en/default/2026/11/statistical-year
 const USTR = '<a href="https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24545.htm">USTR</a>';
 const COMTRADE = '<a href="https://comtradeplus.un.org/">UN Comtrade</a>';
 const FED = '<a href="https://www.federalreserve.gov/econres/notes/feds-notes/vietnams-export-boom-to-the-u-s-the-role-of-chinese-firms-20260717.html">Federal Reserve Board</a>';
+// The same flow as another side reports it: "partner" is UN Comtrade, "census" US customs value, "vietnam" the statistics office.
+const said = (flow, source, yr = 2025) => reported.find(q => q.flow === flow && q.source === source && q.year === yr).value;
+const usd = v => `$${Math.round(v)}bn`, vnSays = (flow, yr) => usd(said(flow, "vietnam", yr)), vnGap = yr => usd(said("vietnam_us", "vietnam", yr) - said("us_vietnam", "vietnam", yr));
 // Data source shown under each chart, by chart type.
 const SOURCES = {
   history: `Source: ${CENSUS}`, gap: `Source: ${CENSUS}`, rank: `Source: ${CENSUS}`,
-  world: `Source: ${NSO}`, balance: `Source: ${NSO}`, gains: `Source: ${NSO}`,
+  world: `Source: ${NSO}`, balance: `Sources: ${NSO}; ${CENSUS}; ${COMTRADE}, China-reported`, gains: `Source: ${NSO}`,
   tree: `Source: ${COMTRADE}, US-reported imports`, shares: `Source: ${COMTRADE}, US-reported imports`, hundred: 'Source: <a href="https://www.oecd.org/en/topics/sub-issues/trade-in-value-added.html">OECD Trade in Value Added</a>', origin: 'Source: <a href="https://www.oecd.org/en/topics/sub-issues/trade-in-value-added.html">OECD Trade in Value Added</a>', level: 'Source: <a href="https://www.oecd.org/en/topics/sub-issues/trade-in-value-added.html">OECD Trade in Value Added</a>',
   tariff: `Sources: ${CENSUS}; ${USTR}; <a href="https://www.vietnam-briefing.com/news/vietnam-us-trade-talks-tariff-update.html/">Vietnam Briefing</a>`,
   cover: `Sources: ${COMTRADE}; ${USTR} exemption list`, bill: `Sources: ${COMTRADE}; ${USTR}; own calculation`,
   rivals: `Sources: ${USTR}; <a href="https://taxnews.ey.com/news/2026-2543-ustr-determines-14-economies-structural-excess-capacity-practices-are-actionable-under-section-301-proposes-additional-tariffs-announces-comment-period-and-hearings">EY</a>`,
-  stages: `Source: ${COMTRADE}, Broad Economic Categories`, chain: `Source: ${COMTRADE}, China-reported exports and US-reported imports`, match: `Source: ${COMTRADE}, China-reported exports and US-reported imports`,
+  stages: `Source: ${COMTRADE}, Broad Economic Categories, China-reported exports and US-reported imports`, chain: `Source: ${COMTRADE}, China-reported exports and US-reported imports`, match: `Source: ${COMTRADE}, China-reported exports and US-reported imports`,
   deals: `Source: <a href="https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/">White House</a>`,
   partner: `Source: ${NSO}`,
   lines: `Source: ${COMTRADE}, US-reported imports`, bubbles: `Source: ${COMTRADE}, US-reported imports`,
@@ -37,43 +40,43 @@ const SOURCES = {
 };
 // The file behind each chart, copied to docs/data by build.R.
 const FILES = {
-  history: ["us_vietnam_yearly"], gap: ["us_vietnam_yearly"], rank: ["us_deficits", "us_deficits_latest"], world: ["vietnam_trade"], balance: ["vietnam_trade"], gains: ["vietnam_trade"],
+  history: ["us_vietnam_yearly"], gap: ["us_vietnam_yearly"], rank: ["us_deficits", "us_deficits_latest"], world: ["vietnam_trade"], balance: ["reported_by"], gains: ["vietnam_trade"],
   tree: ["product_tree"], partner: ["trade_partners"], shares: ["product_tree"], lines: ["yearly_flows"], bubbles: ["us_import_shares_hs4"], flow: ["yearly_flows"], hundred: ["export_content"], origin: ["export_content"], level: ["export_content"],
   stages: ["stages"], chain: ["chain_nodes"], match: ["two_way_hs6"], investors: ["fdi_projects"], fdi: ["fdi_projects", "yearly_flows"], capital: ["fdi_projects"], sectors: ["chinese_firms", "electronics_growth"], owners: ["chinese_firms"],
   tariff: ["tariff_timeline", "us_monthly"], cover: ["tariff_cover"], rivals: ["proposed_rates"], bill: ["tariff_cover"], deals: ["announced_deals"]
 };
 const SCENES = {
-  history: ["US–Vietnam goods trade, 1994 to 2025", "Log scale: each gridline is ten times the one below."],
-  gap: ["US goods trade with Vietnam, billion dollars", ""],
-  ...Object.fromEntries([2017, 2025, 2026].map(y => [`rank${y}`, [`Largest US goods deficits by country, ${y}`, `EU members are counted separately.${y === 2026 ? " 2026 covers January to October, so it is not a full year." : ""}`]])),
+  history: ["US–Vietnam goods trade, 1994 to 2025", `US-reported exports plus imports. Vietnam reports ${usd(said("vietnam_us", "vietnam") + said("us_vietnam", "vietnam"))} for 2025. Log scale: each gridline is ten times the one below.`],
+  gap: ["US goods trade with Vietnam, billion dollars", `US-reported customs value. With freight and insurance, 2025 imports were ${usd(said("vietnam_us", "partner"))}, the figure used in later charts. Vietnam reports ${vnSays("vietnam_us")} of exports to the US.`],
+  ...Object.fromEntries([2017, 2025, 2026].map(y => [`rank${y}`, [`Largest US goods deficits by country, ${y}`, `EU members are counted separately.${y === 2026 ? " 2026 covers January to October, so it is not a full year." : ` US-reported. Vietnam reports a ${vnGap(y)} surplus with the US.`}`]])),
   world15: ["Vietnam’s goods trade by partner, 2015", "Hong Kong and Taiwan are listed separately from China."], world25: ["Vietnam’s goods trade by partner, 2025", "Preliminary figures for 2025, as reported by Vietnam."],
-  balance: ["Vietnam’s goods trade balance, billion dollars", "As reported by Vietnam. Preliminary for 2025."],
+  balance: ["Vietnam’s goods trade balance, billion dollars", "Solid lines: reported by Vietnam, preliminary for 2025. Dashed lines: the same balances as reported by the US and China."],
   gains: ["Vietnam’s trade balance by type of firm, billion dollars", "Goods trade with all partners. Preliminary for 2025."],
-  partner1: ["Vietnam’s goods exports by partner, 2025", `Area: share of total exports, $${Math.round(d3.sum(partners, q => q.exports) / 1e3)}bn. Preliminary figures. Small partners are grouped in Other.`],
-  partner2: ["Vietnam’s goods imports by partner, 2025", `Area: share of total imports, $${Math.round(d3.sum(partners, q => q.imports) / 1e3)}bn. Preliminary figures. Small partners are grouped in Other.`],
-  tree17: ["US imports from Vietnam by product, 2017", `Area: share of the year’s total, $${Math.round(d3.sum(tree, t => t.y2017))}bn. Small products are grouped in Other.`], tree25: ["US imports from Vietnam by product, 2025", `Area: share of the year’s total, $${Math.round(d3.sum(tree, t => t.y2025))}bn. Small products are grouped in Other.`],
+  partner1: ["Vietnam’s goods exports by partner, 2025", `Area: share of total exports, $${Math.round(d3.sum(partners, q => q.exports) / 1e3)}bn, as reported by Vietnam. Preliminary. The US reports ${usd(said("vietnam_us", "partner"))} of imports from Vietnam, and China ${usd(said("vietnam_china", "partner"))}.`],
+  partner2: ["Vietnam’s goods imports by partner, 2025", `Area: share of total imports, $${Math.round(d3.sum(partners, q => q.imports) / 1e3)}bn, as reported by Vietnam. Preliminary. China reports ${usd(said("china_vietnam", "partner"))} of exports to Vietnam, and the US ${usd(said("us_vietnam", "partner"))}.`],
+  tree17: ["US imports from Vietnam by product, 2017", `Area: share of the year’s total, $${Math.round(d3.sum(tree, t => t.y2017))}bn, US-reported. Vietnam reports ${vnSays("vietnam_us", 2017)} of exports to the US. Unclassified goods are left out.`], tree25: ["US imports from Vietnam by product, 2025", `Area: share of the year’s total, $${Math.round(d3.sum(tree, t => t.y2025))}bn, US-reported. Vietnam reports ${vnSays("vietnam_us")} of exports to the US. Unclassified goods are left out.`],
   shares: ["Shares of US imports from Vietnam, 2017 and 2025", "Ten largest four-digit products in 2025, % of each year’s total."],
   hundred: ["Where $100 of Vietnam’s exports is generated, 2024", "Each square is $1 of value added. All goods and services, all destinations."],
   origin: ["Where the value in Vietnam’s exports is created", "Each column splits 100% of export value by the country that generated it. All destinations."],
   level: ["Value added generated in Vietnam, in its exports", "All goods and services, all destinations. Current dollars. Includes foreign-owned firms in Vietnam."],
 ...Object.fromEntries([1, 2, 3, 4, 5].map(k => [`tariff${k}`, ["US tariffs and US imports from Vietnam", "Country duties only. Many products are exempt. The chart shows timing, not cause. Proposed rates have no start date. The legal terms are explained below the chart."]])),
-  cover: ["US imports from Vietnam in 2025, by tariff treatment", "Matched at six-digit HS level, so the exempt share is an upper estimate."],
+  cover: ["US imports from Vietnam in 2025, by tariff treatment", `Total ${usd(said("vietnam_us", "partner"))}, with freight and insurance (${usd(said("vietnam_us", "census"))} at customs value). Matched at six-digit HS level, so the exempt share is an upper estimate.`],
   rivals: ["Proposed US excess-capacity duty, %", "Maximum proposed. China pays earlier US duties too, and faces 40% if talks fail."], rivals20: ["Proposed duty if agreements are reached, %", "USTR says it would consider 20% for Vietnam, 17% for India and 10% for Singapore."],
-  bill: ["Estimated yearly duty on goods from Vietnam", "2025 imports times each rate, before any change in trade. Billion dollars."],
+  bill: ["Estimated yearly duty on goods from Vietnam", `2025 imports times each rate, before any change in trade. Billion dollars. Imports are ${usd(said("vietnam_us", "partner"))} here. At customs value (${usd(said("vietnam_us", "census"))}), duty would be about ${Math.round(100 * (1 - said("vietnam_us", "census") / said("vietnam_us", "partner")))}% lower.`],
   deals: ["Business deals announced on 14 December 2026", "Values as announced. The remainder is inferred from the total of nearly $20bn."],
   stages: ["Vietnam’s trade by use of goods", "Finished goods are capital equipment and consumer goods. The thin grey band is unclassified."],
-  chain: ["Three supply chains, 2025", "Bands join products by industry. They do not trace individual shipments."],
+  chain: ["Three supply chains, 2025", `Bands join products by industry, not shipments. Shares are of China- and US-reported totals, ${usd(said("china_vietnam", "partner"))} and ${usd(said("vietnam_us", "partner"))}. Vietnam reports ${vnSays("china_vietnam")} and ${vnSays("vietnam_us")}.`],
   chain1: ["Electronics supply chain by HS code, 2025", "The six largest six-digit products on each side."], chain2: ["Clothing and shoes supply chain by HS code, 2025", "The six largest six-digit products on each side."], chain3: ["Furniture supply chain by HS code, 2025", "The six largest six-digit products on each side."],
   match: ["Imports from China against exports to the US, by product", "Each dot is a six-digit HS product, 2025, on log scales. On the dotted line both values are equal. Green: exports to the US are larger. Red: imports from China are larger."],
-  lines17: ["US goods imports by origin, billion dollars", ""], lines25: ["US goods imports by origin, billion dollars", ""],
+  ...Object.fromEntries([["lines17", 2017], ["lines25", 2025]].map(([k, y]) => [k, ["US goods imports by origin, billion dollars", `US-reported, with freight and insurance. For ${y}, imports from Vietnam are ${usd(said("vietnam_us", "partner", y))} here and ${usd(said("vietnam_us", "census", y))} at customs value. Vietnam reports ${vnSays("vietnam_us", y)}.`]])),
   bubbles17: ["Share of US imports by product, 2017", "Bubble size: US imports from Vietnam"],
   bubbles25: ["Share of US imports by product, 2017 to 2025", "Bubble size: US imports from Vietnam. Each tail runs from the 2017 position, marked by a small ring."],
   phones: ["Share of US imports by product, 2017 to 2025", "Bubble size: US imports from Vietnam. Each tail runs from the 2017 position, marked by a small ring."],
-  flow17: ["Goods trade flows, 2017", "Band height: trade value"],
-  flow25: ["Goods trade flows, 2025 against 2017", "Band height: trade value. Not all of Vietnam’s imports from China feed its exports to the US."],
+  flow17: ["Goods trade flows, 2017", `Band height: trade value. Vietnam reports ${vnSays("china_vietnam", 2017)} of imports from China and ${vnSays("vietnam_us", 2017)} of exports to the US.`],
+  flow25: ["Goods trade flows, 2025 against 2017", `Band height: trade value. Not all imports from China feed exports to the US. Vietnam reports ${vnSays("china_vietnam")} of imports from China and ${vnSays("vietnam_us")} of exports to the US.`],
   investors: ["Active FDI projects in Vietnam by investor", "Percentages are shares of all FDI projects in 2025. China excludes Hong Kong. Counts show the number of projects, not their size."],
   capital: ["Registered FDI capital in Vietnam by investor, billion dollars", "Cumulative capital of all active projects at year end, not money spent. Any % is a share of all investors in 2025. China excludes Hong Kong."],
-  fdi: ["Chinese FDI and Vietnam’s goods trade, 2017 = 100", "Registered FDI is cumulative: all active projects at each year end, including those from before 2017. It is not money spent. Trade is yearly. China excludes Hong Kong."],
+  fdi: ["Chinese FDI and Vietnam’s goods trade, 2017 = 100", `Registered FDI is cumulative, including projects from before 2017, and is not money spent. China excludes Hong Kong. Trade is yearly, as reported by China and the US. For 2025, Vietnam reports ${vnSays("china_vietnam")} of imports from China and ${vnSays("vietnam_us")} of exports to the US.`],
   sectors1: ["Electronics and machinery in FDI and trade growth", "Each bar is 100% of its own total. Trade: HS chapters 84, 85 and 90. FDI: high-tech electronics; announced, not spent; approximate; includes Hong Kong."],
   sectors2: ["Electronics and machinery in FDI and trade growth", "Each bar is 100% of its own total. Trade: HS chapters 84, 85 and 90. FDI: high-tech electronics; announced, not spent; approximate; includes Hong Kong."],
   owners: ["Vietnam’s trade by firm ownership", "Estimates by the study. The data ends in 2023. Exports exclude suspected transshipment. China includes Hong Kong."]
@@ -518,7 +521,7 @@ function level(g, animate) {
     });
   });
 }
-function mirror(g, animate, up, down, max, min, id) {
+function mirror(g, animate, up, down, max, min, id, other) {
   const m = { t: 24, r: W < 480 ? 112 : 168, b: 32, l: 48 }, yrs = d3.range(2015, 2026), x = d3.scaleLinear([2015, 2025], [m.l, W - m.r]), y = d3.scaleLinear([min, max], [H - m.b, m.t]);
   const bal = (w, yr) => vnt(yr, "exports", w) - vnt(yr, "imports", w);
   frame(g, x, y, m, [2015, 2020, 2025], y.ticks(6), t => t < 0 ? `−${-t}` : t);
@@ -526,14 +529,20 @@ function mirror(g, animate, up, down, max, min, id) {
   [up, down].forEach(([w, name, c]) => {
     body.append("path").datum(yrs).attr("fill", c).attr("fill-opacity", .35).attr("d", d3.area(q => x(q), y(0), q => y(bal(w, q))));
     body.append("path").datum(yrs).attr("fill", "none").attr("stroke", c).attr("stroke-width", 3.5).attr("stroke-linejoin", "round").attr("d", d3.line(q => x(q), q => y(bal(w, q))));
+    if (other) body.append("path").datum(yrs).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2).attr("stroke-dasharray", "2 6").attr("stroke-linecap", "round").attr("d", d3.line(q => x(q), q => y(other[w](q))));
     const v = bal(w, 2025), s = g.append("g"), t = s.append("text").attr("y", y(v) + 6);
     s.append("circle").attr("cx", x(2025)).attr("cy", y(v)).attr("r", 5.5).attr("fill", c);
     t.append("tspan").attr("x", x(2025) + 12).attr("font-weight", 700).style("font-size", W < 480 ? "18px" : "24px").text(`${v < 0 ? "−" : "+"}$${Math.round(Math.abs(v))}bn`);
     t.append("tspan").attr("x", x(2025) + 12).attr("dy", 18).style("font-size", "13px").text(name);
+    if (other) {
+      const o = other[w](2025), oy = y(o) + (o > v ? Math.min(0, y(v) - y(o) - 34) : 0), e = s.append("text").attr("y", oy + 5).style("font-size", "13px").style("fill", "var(--mute)");
+      s.append("circle").attr("cx", x(2025)).attr("cy", y(o)).attr("r", 4).attr("fill", "var(--bg)").attr("stroke", c).attr("stroke-width", 2);
+      e.append("tspan").attr("x", x(2025) + 12).attr("font-weight", 600).text(`${o < 0 ? "−" : "+"}${usd(Math.abs(o))}`); e.append("tspan").attr("dx", W < 480 ? 3 : 5).text(W < 480 ? w : `${w} data`);
+    }
     appear(s, 1600, animate);
   });
   g.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "var(--mute)");
-  hoverYear(g, x, 2015, 2025, yr => `${yr}\n${[up, down].map(([w, name]) => { const v = bal(w, yr); return `${name} ${v < 0 ? "−" : "+"}$${Math.abs(v).toFixed(1)}bn`; }).join("\n")}`, m);
+  hoverYear(g, x, 2015, 2025, yr => `${yr}\n${[up, down].map(([w, name]) => { const v = bal(w, yr); return `${name} ${v < 0 ? "−" : "+"}$${Math.abs(v).toFixed(1)}bn${other ? ` (${w} reports ${usd(Math.abs(other[w](yr)))})` : ""}`; }).join("\n")}`, m);
 }
 
 const GROUPS = { "Electronics and machinery": "#7350ea", "Clothing, shoes and bags": "#d63a5c", "Furniture and toys": "#ffcf9b", "Food and other goods": "#99f8fe" };
@@ -799,7 +808,7 @@ const stageBars = (g, animate) => ribbons(g, animate, {
 const DRAW = {
   history: (g, s, a) => history30(g, a), gap: (g, s, a) => gap(g, a), rank: (g, s, a, fresh, st) => rank(g, +s.slice(4), a),
   world: (g, s, a) => world(g, s === "world15" ? 2015 : 2025, a),
-  balance: (g, s, a) => mirror(g, a, ["US", "with the US", C.us], ["China", "with China", C.cn], 150, -150, "wipe-balance"),
+  balance: (g, s, a) => mirror(g, a, ["US", "with the US", C.us], ["China", "with China", C.cn], 190, -140, "wipe-balance", { US: q => said("vietnam_us", "census", q) - said("us_vietnam", "census", q), China: q => said("vietnam_china", "partner", q) - said("china_vietnam", "partner", q) }),
   gains: (g, s, a) => mirror(g, a, ["Foreign-invested", W < 480 ? "foreign firms" : "foreign-invested firms", "var(--el)"], ["Domestic", "domestic firms", C.vn], 60, -40, "wipe-gains"),
   shares: (g, s, a) => shareDots(g, a),
   tree: (g, s, a) => treemap(g, TREES.tree, s === "tree17" ? "y2017" : "y2025", a), partner: (g, s, a) => treemap(g, TREES.partner, s === "partner1" ? "exports" : "imports", a),
@@ -949,7 +958,9 @@ document.getElementById("inputs-title").textContent = `China’s ${all ? "total 
       .on("pointermove", e => { const q = data[Math.max(0, Math.min(15, Math.round(x.invert(d3.pointer(e, el)[0])) - 2010))]; s.select(".cur").attr("x1", x(q.year)).attr("x2", x(q.year)).attr("opacity", .6); showTip(e, `${q.year}\nChina ${pct(q.cs)}\nVietnam ${pct(q.vs)}\nRest of the world ${pct(1 - q.cs - q.vs)}`); })
       .on("pointerleave", () => { s.select(".cur").attr("opacity", 0); hideTip(); }); }
   // Both charts share one scale, so the two flows can be compared directly.
-  const peak = d3.max(data, q => Math.max(q.cnvn, q.v));
+  const peak = d3.max(data, q => Math.max(q.cnvn, q.v)), whole = pick.value === pick.options[0].value;
+  document.getElementById("cn-other").textContent = whole ? `. Vietnam reports ${vnSays("china_vietnam")} of imports from China in 2025.` : "";
+  document.getElementById("us-other").textContent = whole ? ` Vietnam reports ${vnSays("vietnam_us")} of exports to the US in 2025.` : "";
   [["cols", "cnvn", C.cn, "China’s exports to Vietnam"], ["cols-us", "v", C.vn, "Vietnam’s exports to the US"]].forEach(([id, f, colour, name]) => {
     const el = document.getElementById(id), w = el.clientWidth, h = el.clientHeight, s = d3.select(el), b = h - 26, r = w - 122, x = d3.scaleBand(YRS, [0, r]).paddingInner(.22), y = d3.scaleLinear([0, peak], [b, 22]);
     el.setAttribute("aria-label", `${name}: ${money(data[7][f])} in 2017 and ${money(end[f])} in 2025.`);

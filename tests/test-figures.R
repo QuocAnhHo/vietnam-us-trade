@@ -122,3 +122,12 @@ test_that("trade partners add up and match the partner time series", {
   for (who in c("US", "China", "Korea", "Japan", "Taiwan")) for (f in c("exports", "imports"))
     expect_equal(p[[f]][p$partner == who], v$value[v$year == 2025 & v$flow == f & v$group == who])
 })
+
+test_that("both sides' reports of each flow are complete and never far apart", {
+  q <- readr::read_csv(file.path(root, "data/derived/reported_by.csv"), show_col_types = FALSE)
+  expect_equal(nrow(q), 11 * (4 + 2 + 4)); expect_false(anyNA(q$value))
+  one <- function(f, s, y) q$value[q$flow == f & q$source == s & q$year == y]
+  expect_equal(one("vietnam_us", "vietnam", 2025), 153.1346); expect_equal(one("vietnam_us", "census", 2025), 193.8793, tolerance = 1e-4)
+  w <- tidyr::pivot_wider(q, names_from = source, values_from = value)
+  expect_true(all(w$partner / w$vietnam > .6 & w$partner / w$vietnam < 2))
+})

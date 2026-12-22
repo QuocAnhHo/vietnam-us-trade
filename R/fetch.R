@@ -76,6 +76,7 @@ request_plan <- function(codes, featured) {
   for (y in YEARS) {
     add(name = paste0("us_imports_total_", y), reporter = 842, period = y, flow = "M", cmd = "TOTAL")
     add(name = paste0("us_exports_vn_", y), reporter = 842, period = y, flow = "X", cmd = "TOTAL", partner = 704)
+    add(name = paste0("cn_imports_vn_", y), reporter = 156, period = y, flow = "M", cmd = "TOTAL", partner = 704)
     add(name = paste0("us_imports_hs2_", y), reporter = 842, period = y, flow = "M", cmd = "AG2", partner = c(0, 156, 704))
     add(name = paste0("cn_exports_vn_hs2_", y), reporter = 156, period = y, flow = "X", cmd = c("TOTAL", "AG2"), partner = 704)
   }
