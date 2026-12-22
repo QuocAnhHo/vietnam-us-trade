@@ -861,7 +861,17 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click
   requestAnimationFrame(() => { jump(); setTimeout(() => { root.style.scrollSnapType = ""; }, 120); });
   window.history.replaceState(null, "", a.hash);
 }));
-let here = null;
+let here = null, held = false;  // held: a finger is on the screen
+// Draws a waiting chart once the slide is still and the finger is up, so that the swipe that brings a chart in never cuts its animation short.
+function land(st) {
+  clearTimeout(st.wait);
+  st.wait = setTimeout(() => { 
+    const box = st.el.getBoundingClientRect();
+    // Still off screen, for example after a half swipe that sprang back: keep waiting, so the chart plays when it arrives.
+    if (held || !st.due || box.top > innerHeight * .7 || box.bottom < 0) return;
+    st.due = false; draw(st, true);
+  }, 90);
+}
 function onScroll() {
   const cards = deck(), page = innerWidth <= 820 ? innerHeight * .82 : innerHeight * .55;
   for (const st of stages) {
@@ -876,8 +886,9 @@ function onScroll() {
     if (first) st.seen = true;
     if (on.dataset.scene !== st.scene || first) { if (first) st.group = ""; st.scene = on.dataset.scene;
       // In the deck, wait until the slide has landed: changing the page during a swipe can make the browser snap back.
-      if (st.W && cards && !first) { st.due = true; } else if (st.W) draw(st, seen); }
-    if (st.due) { clearTimeout(st.wait); st.wait = setTimeout(() => { st.due = false; draw(st, seen); }, 90); }
+      if (first && cards) st.title.textContent = SCENES[st.scene][0];
+      if (st.W && cards) st.due = true; else if (st.W) draw(st, seen); }
+    if (st.due) land(st);
   }
   let now = links[0];
   for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top <= (cards ? innerHeight / 2 : page)) now = a;
@@ -888,7 +899,14 @@ function onScroll() {
 }
 let tick = 0;
 // A running animation can swallow the next swipe, so a new swipe first moves the chart to its final state.
-addEventListener("touchmove", () => { if (deck()) for (const st of stages) if (st.busy > performance.now()) { st.group = ""; draw(st, false); } }, { passive: true });
+let begun = false;
+const lift = e => { held = e.touches.length > 0; if (!held) stages.forEach(st => { if (st.due) land(st); }); };
+addEventListener("touchstart", e => {
+  held = begun = true;
+  // Listen on the touched element itself: if a redraw removes it, its events no longer reach the window.
+  ["touchend", "touchcancel"].forEach(type => e.target.addEventListener(type, lift, { once: true, passive: true }));
+}, { passive: true });
+addEventListener("touchmove", () => { if (begun && deck()) for (const st of stages) if (st.busy > performance.now()) { st.group = ""; draw(st, false); } begun = false; }, { passive: true });
 addEventListener("scroll", () => { hideTip(); if (!tick) tick = requestAnimationFrame(() => { tick = 0; onScroll(); }); }, { passive: true });
 
 const ALL = { code: "ALL", label: "All products", official: "Total US goods imports, all HS headings." };
