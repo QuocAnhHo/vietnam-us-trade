@@ -43,3 +43,12 @@ readr::write_csv(chain_nodes(two, readr::read_csv("data/supply_chains.csv", col_
 
 testthat::test_dir("tests", stop_on_failure = TRUE, reporter = "summary")
 if (system2("quarto", c("render", "site")) != 0) stop("Quarto render failed")
+
+# The CSV behind each chart, served next to the page. FILES in site/chart.js names them.
+dir.create("docs/data", showWarnings = FALSE)
+js <- readLines("site/chart.js"); at <- grep("^const FILES", js)
+served <- unique(c("product_history", unlist(regmatches(js[at:(at + 6)], gregexpr('(?<=")[a-z0-9_]+(?=")', js[at:(at + 6)], perl = TRUE)))))
+from <- file.path(rep(c("data/derived", "data/external"), each = length(served)), paste0(served, ".csv"))
+from <- from[file.exists(from)]
+if (!setequal(tools::file_path_sans_ext(basename(from)), served)) stop("A chart names a data file that does not exist")
+invisible(file.copy(from, "docs/data", overwrite = TRUE))

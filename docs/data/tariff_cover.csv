@@ -1,0 +1,18 @@
+product,status,value
+All other goods,covered,19.664231454
+All other goods,exempt,0.231032175
+All other goods,section232,3.834557745
+Clothing and textiles,covered,18.693422649
+Clothing and textiles,exempt,8.3672e-5
+Computers and parts,covered,0.023753934
+Computers and parts,exempt,48.004339345
+Food and farm goods,covered,2.98626953
+Food and farm goods,exempt,2.627959765
+Footwear,covered,9.818514824
+Furniture and lighting,covered,10.450225861
+Furniture and lighting,section232,5.247950985
+Other electronics and machinery,covered,35.926650405
+Other electronics and machinery,exempt,5.459874214
+Phones and network gear,covered,1.3129639
+Phones and network gear,exempt,29.843452403
+"Toys, games and sports",covered,7.131975572

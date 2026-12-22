@@ -1,0 +1,59 @@
+industry,side,label,y2017,y2025,level,code
+Clothing and shoes,input,Yarn & fabrics,10.143342792,15.410174587,group,NA
+Clothing and shoes,input,Shoe parts & leather,0.995212642,2.511118716,group,NA
+Clothing and shoes,output,Clothing,11.849669309,17.019558869,group,NA
+Clothing and shoes,output,Shoes & bags,6.825135151,11.260776228000001,group,NA
+Electronics,input,Chips,4.012268948,26.715574387,group,NA
+Electronics,input,Other components,3.866117766,18.143012504,group,NA
+Electronics,input,Phone & computer parts,7.059060123,12.731318873,group,NA
+Electronics,input,Displays,1.166282252,11.115475578,group,NA
+Electronics,input,Batteries & circuit boards,1.188544842,9.189261609999999,group,NA
+Electronics,output,Computers,0.957564998,34.373626515,group,NA
+Electronics,output,Phones & network gear,5.287932349,30.105024535,group,NA
+Electronics,output,Parts & chips,2.453046416,16.137033213,group,NA
+Electronics,output,"Audio, TVs & cameras",0.929856597,11.983925256,group,NA
+Electronics,output,Consoles & storage,0.061286697,6.150664197,group,NA
+Furniture,input,Parts & boards,1.016000582,2.783754712,group,NA
+Furniture,output,Furniture,4.548955632,12.990015727,group,NA
+Clothing and shoes,input,Stretch knit fabric,0.603835944,1.744604401,hs6,600410
+Clothing and shoes,input,Polyester fabric,0.323533092,0.879831881,hs6,540752
+Clothing and shoes,input,Synthetic knits,1.069561766,0.860129071,hs6,600632
+Clothing and shoes,input,Coated fabric,0.374917997,0.641482411,hs6,590320
+Clothing and shoes,input,Cotton knits,0.325391336,0.639010297,hs6,600622
+Clothing and shoes,input,Shoe parts,0.208893708,0.583075607,hs6,640690
+Clothing and shoes,input,Other,8.232421591,12.573159635,hs6,NA
+Clothing and shoes,output,Sports shoes,2.03278794,2.771090522,hs6,640411
+Clothing and shoes,output,Leather shoes,1.078735253,2.498284409,hs6,640399
+Clothing and shoes,output,Rubber & plastic shoes,0.885602382,1.608065383,hs6,640299
+Clothing and shoes,output,Cotton sweaters,1.194516199,1.523520486,hs6,611020
+Clothing and shoes,output,Fabric shoes,0.584689043,1.187557526,hs6,640419
+Clothing and shoes,output,Leather boots,0.749482098,1.005018658,hs6,640391
+Clothing and shoes,output,Other,12.148991545,17.686798113,hs6,NA
+Electronics,input,Processors,3.344119432,12.118112249,hs6,854231
+Electronics,input,Memory chips,0.404003458,12.014237286,hs6,854232
+Electronics,input,Phone parts,NA,8.037283837,hs6,851779
+Electronics,input,LCD displays,NA,7.152732868,hs6,852491
+Electronics,input,Computer parts,0.53121863,4.41615369,hs6,847330
+Electronics,input,Lithium batteries,0.592416505,4.400936542,hs6,850760
+Electronics,input,Other,NA,29.75518648,hs6,NA
+Electronics,output,Laptops,0.873319658,30.300456898,hs6,847130
+Electronics,output,Network gear,0.909988549,23.952730685,hs6,851762
+Electronics,output,Computer parts,0.097994055,13.63071283,hs6,847330
+Electronics,output,Smartphones,NA,5.890721718,hs6,851713
+Electronics,output,Headphones,0.086191565,4.397142708,hs6,851830
+Electronics,output,Game consoles,2.73109e-4,3.753944404,hs6,950450
+Electronics,output,Other,NA,16.824564473,hs6,NA
+Furniture,input,Seat parts,NA,0.472880754,hs6,940199
+Furniture,input,Furniture fittings,0.11071371,0.391746072,hs6,830242
+Furniture,input,Furniture parts,NA,0.215976627,hs6,940399
+Furniture,input,Hinges,0.082003219,0.195674189,hs6,830210
+Furniture,input,Plywood,0.137107214,0.179617326,hs6,441233
+Furniture,input,Plastic sheet,0.065462542,0.177416558,hs6,392190
+Furniture,input,Other,NA,1.150443186,hs6,NA
+Furniture,output,Upholstered sofas,0.781575271,4.095028617,hs6,940161
+Furniture,output,Tables & shelves,1.234340674,2.635316566,hs6,940360
+Furniture,output,Bedroom furniture,1.912565759,2.118008418,hs6,940350
+Furniture,output,Kitchen furniture,0.059468557,1.152922368,hs6,940340
+Furniture,output,Metal furniture,0.15232231,0.959569219,hs6,940320
+Furniture,output,Office chairs,NA,0.434225318,hs6,940139
+Furniture,output,Other,NA,1.594945221,hs6,NA

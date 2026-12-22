@@ -34,7 +34,7 @@ h3{font-size:16px}
 .duo{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-bottom:48px;align-items:start}.duo figure{margin:0}
 .duo svg{display:block;width:100%;overflow:visible}#heat{height:760px}#share{height:220px;margin:10px 0 0}#share+.src,#cols+.src{margin-bottom:26px}#cols,#cols-us{height:130px;margin-top:10px}
 #heat .row{cursor:pointer}
-.key{display:flex;align-items:center;gap:10px;margin:12px 0 14px;font-size:13px;color:var(--mute)}.key i{width:150px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cn),var(--mid),var(--vn))}
+.scale{margin:12px 0 14px;font-size:12px;color:var(--mute)}.scale p{display:flex;justify-content:space-between;margin:0;font-size:inherit}.scale p+i+p span{flex:1;text-align:center}.scale p+i+p span:first-child{flex:.5;text-align:left;white-space:nowrap}.scale p+i+p span:last-child{flex:.5;text-align:right;white-space:nowrap}.scale i{display:block;height:10px;margin:5px 0;border-radius:3px;background:linear-gradient(90deg in oklab,var(--cn),var(--mid),var(--vn))}.deck .scale{margin:6px 0}
 .hint{color:var(--mute);font-size:13px;margin:8px 0 0}
 #detail{position:sticky;top:72px;scroll-margin-top:64px}#detail select{width:100%}#official{color:var(--mute);font-size:13px;line-height:1.45;min-height:38px;margin:8px 0 22px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
@@ -74,7 +74,6 @@ footer{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;color:var(--
 .deck .step,.deck .step:first-child,.deck .step:last-child{min-height:0;padding-top:16px;scroll-snap-align:start;scroll-margin:68vh 0 -68vh;scroll-margin:68svh 0 -68svh}
 .deck .stage{height:68vh;height:68svh}.deck .chart-title{min-height:0;margin-bottom:8px}.deck figcaption{min-height:0;font-size:12px;line-height:1.4;padding-top:4px}.deck .step p{font-size:18px}.deck #detail{scroll-margin:0}.deck .duo{gap:0}.deck .duo figure,.deck #detail{padding:14px 14px 10px;border-radius:0;margin:0 -12px}
 .deck #heat{height:calc(100vh - 252px);height:calc(100svh - 252px);min-height:400px}
-.deck .key{margin:8px 0}.deck .key span{white-space:nowrap}.deck .key i{flex:1}
 .deck #official{-webkit-line-clamp:2;margin:6px 0 10px;min-height:0}
 .deck #share{height:150px;margin-top:4px}.deck #cols,.deck #cols-us{height:84px;margin-top:4px}.deck #share+.src,.deck #cols+.src{margin-bottom:10px}.deck .duo .src{margin-top:2px;font-size:12px}.deck .hint{margin-top:4px}
 .deck .aside>div{padding-top:18px}.deck .aside h3{margin-bottom:10px;font-size:19px}.deck .ladder{margin:0}.deck .ladder li{font-size:14px;line-height:1.38;padding:7px 0;grid-template-columns:78px minmax(0,1fr);gap:2px 14px}.deck .ladder b{font-size:22px}
