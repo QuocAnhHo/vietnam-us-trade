@@ -32,7 +32,7 @@ stopifnot(fdi("2025") - fdi("2022") > fdi("2025") / 2)
 read <- \(f, ...) readr::read_csv(file.path("../data", f), show_col_types = FALSE, ...)
 yearly <- read("derived/us_vietnam_yearly.csv")
 latest <- read("derived/us_deficits_latest.csv")
-deficits <- read("derived/us_deficits.csv") |> filter(year >= 2017, year < max(latest$year)) |> bind_rows(latest) |>
+deficits <- read("derived/us_deficits.csv") |> filter(year %in% c(2017, 2025)) |> bind_rows(latest) |>
   group_by(year) |> slice_max(deficit, n = 12) |> ungroup()
 stopifnot(latest$country[1] == "Vietnam", latest$year[1] == 2026)
 monthly <- read("derived/us_monthly.csv") |> filter(country == "Vietnam", year >= 2025)
@@ -85,10 +85,16 @@ step <- \(scene, text) sprintf('<div class="step" data-scene="%s"><p>%s</p></div
 chapter <- \(id, title, ...) cat(sprintf('<section class="chapter" id="%s"><h2>%s</h2><div class="scrolly"><figure class="stage"><h3 class="chart-title" id="t-%s" aria-live="polite"></h3><svg class="chart" role="img" aria-labelledby="t-%s"></svg><figcaption class="chart-note"></figcaption></figure><div class="steps">\n', id, title, id, id), ..., '</div></div></section>\n', sep = "")
 v <- '<b class="vn">Vietnam</b>'; ch <- '<b class="cn">China</b>'
 stopifnot(which(slice_max(filter(deficits, year == 2017), deficit, n = 12)$country == "Vietnam") == 5)
+nth <- function(y, when) {
+  d <- deficits |> filter(year == y) |> arrange(desc(deficit)); k <- which(d$country == "Vietnam")
+  sprintf("%s, %s ranked %s, at $%.0fbn.", when, v, c("first", "second", "third", "fourth", "fifth")[k], d$deficit[k] / 1e3)
+}
 chapter("gap", "In 2026, the largest US goods deficit is with Vietnam",
   step("history", sprintf("In 1994 the US lifted its embargo. Trade with %s was then $%.0f million. In 2025 it was $%.0fbn.", v, total[yearly$year == 1994], total[yearly$year == 2025] / 1e3)),
   step("gap", sprintf("From 2017 to 2025, US exports nearly doubled, but US imports more than quadrupled. The deficit reached $%.0fbn.", with(yearly[yearly$year == 2025, ], imports - exports) / 1e3)),
-  sub('class="step"', 'class="step scrub"', step("rank", sprintf("In 2017, %s ranked fifth, at $%.0fbn.", v, deficits$deficit[deficits$year == 2017 & deficits$country == "Vietnam"] / 1e3))))
+  step("rank2017", nth(2017, "In 2017")),
+  step("rank2025", nth(2025, "In 2025")),
+  step("rank2026", nth(2026, "In the first ten months of 2026")))
 chapter("world", "Vietnam runs a surplus with the US and a deficit with China",
   step("world15", sprintf("In 2015, Vietnam had a $%.0fbn surplus with the US and a $%.0fbn deficit with %s.", bal("US", 2015), -bal("China", 2015), ch)),
   step("world25", sprintf("By 2025, the surplus with the US was $%.0fbn. The deficit with %s was $%.0fbn.", bal("US", 2025), ch, -bal("China", 2025))),

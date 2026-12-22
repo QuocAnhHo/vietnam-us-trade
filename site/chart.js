@@ -42,7 +42,7 @@ const FILES = {
 const SCENES = {
   history: ["US–Vietnam goods trade, 1994 to 2025", "Log scale: each gridline is ten times the one below."],
   gap: ["US goods trade with Vietnam, billion dollars", ""],
-rank: ["Largest US goods deficits by country", "Scroll to move through the years. EU members are counted separately. 2026 covers ten months."],
+  ...Object.fromEntries([2017, 2025, 2026].map(y => [`rank${y}`, [`Largest US goods deficits by country, ${y}`, `EU members are counted separately.${y === 2026 ? " 2026 covers January to October, so it is not a full year." : ""}`]])),
   world15: ["Vietnam’s goods trade by partner, 2015", "Hong Kong and Taiwan are listed separately from China."], world25: ["Vietnam’s goods trade by partner, 2025", "Preliminary figures for 2025, as reported by Vietnam."],
   balance: ["Vietnam’s goods trade balance, billion dollars", "As reported by Vietnam. Preliminary for 2025."],
   gains: ["Vietnam’s trade balance by type of firm, billion dollars", "Goods trade with all partners. Preliminary for 2025."],
@@ -72,18 +72,12 @@ rank: ["Largest US goods deficits by country", "Scroll to move through the years
   sectors2: ["Electronics and machinery in FDI and trade growth", "Each bar is 100% of its own total. Trade: HS chapters 84, 85 and 90. FDI: high-tech electronics; announced, not spent; approximate; includes Hong Kong."],
   owners: ["Vietnam’s trade by firm ownership", "Estimates by the study. The data ends in 2023. Exports exclude suspected transshipment. China includes Hong Kong."]
 };
-const NTH = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"];
 // On a touch screen the page is a deck: scroll snapping (style.css) stops on every slide, so one swipe moves one slide.
 const touch = matchMedia("(pointer: coarse)"), roomy = matchMedia("(max-width: 820px), (min-height: 600px)");
 const setDeck = () => document.documentElement.classList.toggle("deck", touch.matches && roomy.matches);
 setDeck(); [touch, roomy].forEach(q => q.addEventListener("change", setDeck));
 const deck = () => document.documentElement.classList.contains("deck");
 if (touch.matches) {
-  // The ranking is one long scroll with a mouse. Here each stop is its own slide.
-  const scrub = document.querySelector(".step.scrub");
-  scrub.replaceWith(...[2017, 2019, 2021, 2023, 2025, 2026].map(yr => {
-    const e = scrub.cloneNode(true); e.classList.remove("scrub"); e.dataset.year = yr; e.querySelector("p").innerHTML = rankCaption(yr); return e;
-  }));
   // Text sections between chapters become one slide per heading.
   document.querySelectorAll(".aside").forEach(a => {
     let box; [...a.children].forEach(c => { if (c.tagName === "H3") { box = document.createElement("div"); a.append(box); } box.append(c); });
@@ -468,11 +462,7 @@ function gap(g, animate) {
   hoverYear(g, x, 2010, 2025, yr => { const q = d.find(p => p.year === yr), f = v => `$${(v / 1e3).toFixed(1)}bn`; return `${yr}\nImports ${f(q.imports)}\nExports ${f(q.exports)}\nDeficit ${f(q.imports - q.exports)}`; }, m);
 }
 
-// Bars that re-rank as the reader scrolls through the years.
-function rankCaption(yr) {
-  const all = deficits.filter(q => q.year === yr).sort((a, b) => b.deficit - a.deficit), at = all.findIndex(q => q.country === "Vietnam");
-  return `In ${yr === 2026 ? "the first ten months of 2026" : yr}, <b class="vn">Vietnam</b> ranked ${NTH[at]}, at $${Math.round(all[at].deficit / 1e3)}bn.`;
-}
+// Bars that re-rank from one year to the next.
 function rank(g, end, animate) {
   const N = 8, small = W < 480, l = small ? 74 : 104, r = small ? 58 : 76, top = 46, rh = (H - top - 6) / N, x = d3.scaleLinear([0, 420], [0, W - l - r]);
   const names = s => s.replace("Korea, South", "Korea"), colour = c => c === "Vietnam" ? C.vn : c === "China" ? C.cn : "var(--peer)";
@@ -491,7 +481,7 @@ function rank(g, end, animate) {
     }, u => u, ex => ex.transition(T).attr("opacity", 0).attr("transform", `translate(0,${H + 10})`).remove())
       .call(s => { s.transition(T).attr("transform", pos).attr("opacity", 1); s.select("rect").transition(T).attr("width", d => x(d.deficit / 1e3)); s.select(".vl").text(d => `$${Math.round(d.deficit / 1e3)}bn`).transition(T).attr("x", d => l + x(d.deficit / 1e3) + 8); });
   };
-  show(end, animate ? dur(420) : 0);
+  show(end, animate ? dur(1100) : 0);
 }
 
 const PARTNERS = ["US", "EU", "Hong Kong", "Japan", "ASEAN", "Taiwan", "Korea", "China"];
@@ -805,7 +795,7 @@ const stageBars = (g, animate) => ribbons(g, animate, {
 });
 
 const DRAW = {
-  history: (g, s, a) => history30(g, a), gap: (g, s, a) => gap(g, a), rank: (g, s, a, fresh, st) => rank(g, st.year, a),
+  history: (g, s, a) => history30(g, a), gap: (g, s, a) => gap(g, a), rank: (g, s, a, fresh, st) => rank(g, +s.slice(4), a),
   world: (g, s, a) => world(g, s === "world15" ? 2015 : 2025, a),
   balance: (g, s, a) => mirror(g, a, ["US", "with the US", C.us], ["China", "with China", C.cn], 150, -150, "wipe-balance"),
   gains: (g, s, a) => mirror(g, a, ["Foreign-invested", W < 480 ? "foreign firms" : "foreign-invested firms", "var(--el)"], ["Domestic", "domestic firms", C.vn], 60, -40, "wipe-gains"),
@@ -845,13 +835,7 @@ function onScroll() {
     // A chapter plays its first chart when it comes into view.
     const first = seen && !st.seen && st.W;
     if (first) st.seen = true;
-    // One long step holds the ranking, and the scroll position picks the year.
-    let turned = false;
-    if (on.dataset.scene === "rank") {
-      const b = on.getBoundingClientRect(), yr = +on.dataset.year || Math.max(2017, Math.min(2026, 2017 + Math.floor((mark - b.top) / b.height * 11)));
-      if (yr !== st.year) { st.year = yr; turned = true; if (!on.dataset.year) on.querySelector("p").innerHTML = rankCaption(yr); }
-    }
-    if (on.dataset.scene !== st.scene || first || turned) { if (first) st.group = ""; st.scene = on.dataset.scene; if (st.W) draw(st, seen); }
+    if (on.dataset.scene !== st.scene || first) { if (first) st.group = ""; st.scene = on.dataset.scene; if (st.W) draw(st, seen); }
   }
   let now = links[0];
   for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top <= (cards ? innerHeight / 2 : page)) now = a;
