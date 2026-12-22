@@ -1,4 +1,4 @@
-# FDI projects in effect at year end, by investor, from the National Statistics Office yearbooks.
+# FDI projects in effect at year end and their registered capital (million dollars), by investor, from the National Statistics Office yearbooks.
 # Run on its own when a new yearbook is released: Rscript R/projects.R
 # Needs the pdftotext command. PDFs are large, so only the extracted table is kept.
 
@@ -23,15 +23,16 @@ read_projects <- function(year, dir) {
   first <- vapply(titles, \(i) any(grepl("Korea Rep", lines[i + 0:16])), logical(1))
   if (!any(first)) stop("Investor table not found for ", year)
   table <- lines[titles[first][1] + 0:90]
-  number <- \(key) {
-    row <- grep(paste0(key, ".*\\s\\d+\\s+[\\d.]+,\\d\\s*$"), table, value = TRUE, perl = TRUE)[1]
-    as.integer(sub(".*\\s(\\d+)\\s+[\\d.]+,\\d\\s*$", "\\1", row, perl = TRUE))
-  }
-  data.frame(year = as.integer(year), investor = names(INVESTORS), projects = vapply(INVESTORS, number, integer(1)), row.names = NULL)
+  pattern <- "\\s(\\d+)\\s+([\\d.]+,\\d)\\s*$"
+  rows <- vapply(INVESTORS, \(key) grep(paste0(key, ".*", pattern), table, value = TRUE, perl = TRUE)[1], character(1))
+  part <- \(i) sub(paste0(".*", pattern), paste0("\\", i), rows, perl = TRUE)
+  # Capital uses a decimal comma.
+  capital <- as.numeric(sub(",", ".", gsub(".", "", part(2), fixed = TRUE), fixed = TRUE))
+  data.frame(year = as.integer(year), investor = names(INVESTORS), projects = as.integer(part(1)), capital = capital, row.names = NULL)
 }
 
 dir <- Sys.getenv("YEARBOOK_DIR", tempdir())
 options(timeout = 300)
 out <- do.call(rbind, lapply(names(YEARBOOKS), read_projects, dir = dir))
-if (anyNA(out$projects)) stop("Some rows were not found")
+if (anyNA(out)) stop("Some rows were not found")
 write.csv(out, "data/external/fdi_projects.csv", row.names = FALSE, quote = FALSE)

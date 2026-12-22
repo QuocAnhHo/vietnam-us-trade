@@ -56,7 +56,7 @@ featured_products <- function(history, labels, names) {
               gap = last(vs - cs), v25 = last(v), .groups = "drop") |>
     left_join(labels, by = "code") |>
     left_join(names |> transmute(code, official = name), by = "code") |>
-    arrange(coalesce(lead_year, 9999), desc(gap))
+    arrange(desc(v25))
 }
 
 # HS chapters 84, 85 and 90 are the closest match to the "high-tech electronics and
