@@ -214,11 +214,6 @@ By 2025, the surplus with the US was $134bn. The deficit with <b class="cn">Chin
 Since 2018, the two balances have widened together.
 </p>
 </div>
-<div class="step" data-scene="gains">
-<p>
-In 2025, foreign-invested firms recorded a $48bn goods surplus, and domestic firms a $28bn deficit.
-</p>
-</div>
 </div>
 </div>
 </section>
@@ -238,12 +233,12 @@ Computers and phones lead US imports from Vietnam
 <div class="steps">
 <div class="step" data-scene="tree17">
 <p>
-In 2017, computers, phones and parts made up 13% of US imports from <b class="vn">Vietnam</b>.
+In 2017, electronics and machinery made up 31% of US imports from <b class="vn">Vietnam</b>.
 </p>
 </div>
 <div class="step" data-scene="tree25">
 <p>
-By 2025 they made up 39%. Computers and parts alone rose from $1bn to $48bn.
+By 2025 they made up 60%. Computers and parts alone rose from $1bn to $48bn.
 </p>
 </div>
 <div class="step" data-scene="shares">
@@ -280,12 +275,12 @@ By 2025, annual US imports from <b class="cn">China</b> had fallen $198bn. Impor
 </div>
 <div class="step" data-scene="bubbles17">
 <p>
-Each bubble is a product group. In 2017, <b class="cn">China</b> supplied most US imports of phones, computers and consoles.
+In 2017, <b class="cn">China</b> supplied most US imports of phones, computers and consoles.
 </p>
 </div>
 <div class="step" data-scene="bubbles25">
 <p>
-From 2017 to 2025, 94 of <b class="cn">China</b>’s top 100 exports to the US lost import share while <b class="vn">Vietnam</b> gained it.
+From 2017 to 2025, <b class="cn">China</b> lost import share in all 24 products shown, while <b class="vn">Vietnam</b> gained it.
 </p>
 </div>
 <div class="step" data-scene="phones">
@@ -321,7 +316,7 @@ Products follow the <a href="https://www.wcoomd.org/en/topics/nomenclature/overv
 </section>
 <section class="chapter" id="chain">
 <h2>
-Vietnam’s exports carry more Chinese content
+Do Vietnam’s exports carry more Chinese content?
 </h2>
 <div class="scrolly">
 <figure class="stage">
@@ -464,6 +459,11 @@ Chinese firms are investing in Vietnam, and exporting from it
 </figcaption>
 </figure>
 <div class="steps">
+<div class="step" data-scene="gains">
+<p>
+In 2025, foreign-invested firms recorded a $48bn goods surplus, and domestic firms a $28bn deficit.
+</p>
+</div>
 <div class="step" data-scene="investors">
 <p>
 <b class="cn">China</b> held 6,318 active FDI projects in 2025, up from 1,817 in 2017. It passed Japan that year. Only Korea has more.
@@ -669,7 +669,7 @@ Consider a 20% rate for Vietnam in place of the proposed 35%.
 Still open
 </dt>
 <dd>
-As of 22 December 2026 the agreement was not signed. We found no published text, tariff schedule or start date.
+As of 22 December 2026 the agreement was not signed. Its published text, tariff schedule and start date are yet to be confirmed.
 </dd>
 </div>
 </dl>
@@ -703,7 +703,7 @@ Sources: <a href="https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-pres
 <p>Project counts by investor come from the statistics office yearbooks for 2017 to 2025. They count FDI projects still in effect at 31 December, whatever their size. China means mainland China here, and Hong Kong had 3,226 more projects in 2025.</p>
 <p>The FDI and trade growth chart uses “high-tech electronics and equipment” for FDI, and HS chapters 84, 85 and 90 for trade: machinery, electrical equipment and instruments. The two are close but not identical. The electronics supply chain is narrower, and its codes are in <code>data/supply_chains.csv</code>.</p>
 <p>We found no public source that splits Chinese-owned firms’ exports across all products.</p>
-<p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. The “top 100” count in the China shift chapter ranks products by US imports from China in 2017 instead. Product names are shortened. Unclassified goods (code 9999) are left out of that chapter’s product counts, but are part of the product treemap, in “Other”.</p>
+<p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. A wider check gives the same picture: of the 100 largest US imports from China in 2017, China’s share fell and Vietnam’s rose in 94. Product names are shortened. Unclassified goods (code 9999) are left out of that chapter’s product counts, but are part of the product treemap, in “Other”.</p>
 </details>
 </section>
 <footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.<br>Built with <a href="https://www.r-project.org/">R</a> (data and analysis), <a href="https://quarto.org/">Quarto</a> (page) and <a href="https://d3js.org/">D3</a> (charts). <a href="https://github.com/QuocAnhHo/vietnam-us-trade">Code and data on GitHub</a>.</footer>
@@ -759,6 +759,7 @@ const FILES = {
   stages: ["stages"], chain: ["chain_nodes"], match: ["two_way_hs6"], investors: ["fdi_projects"], fdi: ["fdi_projects", "yearly_flows"], capital: ["fdi_projects"], sectors: ["chinese_firms", "electronics_growth"], owners: ["chinese_firms"],
   tariff: ["tariff_timeline", "us_monthly"], cover: ["tariff_cover"], rivals: ["proposed_rates"], bill: ["tariff_cover"], deals: ["announced_deals"]
 };
+const BUBBLE = `Each bubble is a product group. Bubble size: US imports from Vietnam. Shown: the ${products.length} largest in 2025.`;
 const SCENES = {
   history: ["US–Vietnam goods trade, 1994 to 2025", `US-reported exports plus imports. Vietnam reports ${usd(said("vietnam_us", "vietnam") + said("us_vietnam", "vietnam"))} for 2025. Log scale: each gridline is ten times the one below.`],
   gap: ["US goods trade with Vietnam, billion dollars", `US-reported customs value. With freight and insurance, 2025 imports were ${usd(said("vietnam_us", "partner"))}, the figure used in later charts. Vietnam reports ${vnSays("vietnam_us")} of exports to the US.`],
@@ -783,9 +784,9 @@ const SCENES = {
   chain1: ["Electronics supply chain by HS code, 2025", "The six largest six-digit products on each side."], chain2: ["Clothing and shoes supply chain by HS code, 2025", "The six largest six-digit products on each side."], chain3: ["Furniture supply chain by HS code, 2025", "The six largest six-digit products on each side."],
   match: ["Imports from China against exports to the US, by product", "Each dot is a six-digit HS product, 2025, on log scales. On the dotted line both values are equal. Green: exports to the US are larger. Red: imports from China are larger."],
   ...Object.fromEntries([["lines17", 2017], ["lines25", 2025]].map(([k, y]) => [k, ["US goods imports by origin, billion dollars", `US-reported, with freight and insurance. For ${y}, imports from Vietnam are ${usd(said("vietnam_us", "partner", y))} here and ${usd(said("vietnam_us", "census", y))} at customs value. Vietnam reports ${vnSays("vietnam_us", y)}.`]])),
-  bubbles17: ["Share of US imports by product, 2017", "Bubble size: US imports from Vietnam"],
-  bubbles25: ["Share of US imports by product, 2017 to 2025", "Bubble size: US imports from Vietnam. Each tail runs from the 2017 position, marked by a small ring."],
-  phones: ["Share of US imports by product, 2017 to 2025", "Bubble size: US imports from Vietnam. Each tail runs from the 2017 position, marked by a small ring."],
+  bubbles17: ["Share of US imports by product, 2017", BUBBLE],
+  bubbles25: ["Share of US imports by product, 2017 to 2025", `${BUBBLE} Each tail starts at the 2017 position, marked by a small ring.`],
+  phones: ["Share of US imports by product, 2017 to 2025", `${BUBBLE} Each tail starts at the 2017 position, marked by a small ring.`],
   flow17: ["Goods trade flows, 2017", `Band height: trade value. Vietnam reports ${vnSays("china_vietnam", 2017)} of imports from China and ${vnSays("vietnam_us", 2017)} of exports to the US.`],
   flow25: ["Goods trade flows, 2025 against 2017", `Band height: trade value. Not all imports from China feed exports to the US. Vietnam reports ${vnSays("china_vietnam")} of imports from China and ${vnSays("vietnam_us")} of exports to the US.`],
   investors: ["Active FDI projects in Vietnam by investor", "Percentages are shares of all FDI projects in 2025. China excludes Hong Kong. Counts show the number of projects, not their size."],

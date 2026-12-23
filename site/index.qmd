@@ -56,12 +56,13 @@ rates <- read("external/proposed_rates.csv"); timeline <- read("external/tariff_
   filter(label != "Country rate") |> summarise(start = first(start), end = last(end), .by = c(rate, label, basis))  # The one-day 46% rate is in a note, not drawn
 bal <- \(who, y) with(vntrade[vntrade$group == who & vntrade$year == y, ], value[flow == "exports"] - value[flow == "imports"]) / 1e3
 comp <- colSums(tree[tree$code %in% c("8471", "8473"), c("y2017", "y2025")])
-tech <- colSums(tree[tree$code %in% c("8471", "8473", "8517"), c("y2017", "y2025")]) / colSums(tree[c("y2017", "y2025")])
+tech <- colSums(tree[tree$group == "Electronics and machinery", c("y2017", "y2025")]) / colSums(tree[c("y2017", "y2025")])
 origin <- \(a, src, y) content$share[content$activity == a & content$source == src & content$year == y]
 exempt <- sum(cover$value[cover$status == "exempt"]) / sum(cover$value); taxed <- sum(cover$value[cover$status == "covered"])
 total <- yearly$imports + yearly$exports
 rise <- \(k) yearly[[k]][yearly$year == 2025] / yearly[[k]][yearly$year == 2017]
 stopifnot(rise("exports") > 1.85, rise("exports") < 2, rise("imports") > 4)
+stopifnot(products$cs25 < products$cs17, products$vs25 > products$vs17)  # The bubble chart caption says "all"
 tshare <- \(k, y) sum(tree[[y]][tree$code %in% k]) / sum(tree[[y]])
 stages <- read("derived/stages.csv") |> filter(year %in% c(2017, 2025))
 chains <- read("derived/chain_nodes.csv", col_types = readr::cols(code = "c"))
@@ -116,17 +117,16 @@ chapter("world", "Vietnam runs a surplus with the US and a deficit with China",
   step("partner2", sprintf("%s is the largest source of imports, with %s of the total. The US supplied %s.", ch, pct(psh("China", "imports")), pct(psh("US", "imports")))),
   step("world15", sprintf("In 2015, Vietnam had a $%.0fbn surplus with the US and a $%.0fbn deficit with %s.", bal("US", 2015), -bal("China", 2015), ch) |> paste0(also("The US reported a $%.0fbn deficit, and China a $%.0fbn surplus.", us_gap(2015), cn_gap(2015)))),
   step("world25", sprintf("By 2025, the surplus with the US was $%.0fbn. The deficit with %s was $%.0fbn.", bal("US", 2025), ch, -bal("China", 2025)) |> paste0(also("The US reports a $%.0fbn deficit, and China a $%.0fbn surplus.", us_gap(2025), cn_gap(2025)))),
-  step("balance", "Since 2018, the two balances have widened together."),
-  step("gains", sprintf("In 2025, foreign-invested firms recorded a $%.0fbn goods surplus, and domestic firms a $%.0fbn deficit.", bal("Foreign-invested", 2025), -bal("Domestic", 2025))))
+  step("balance", "Since 2018, the two balances have widened together."))
 chapter("products", "Computers and phones lead US imports from Vietnam",
-  step("tree17", sprintf("In 2017, computers, phones and parts made up %s of US imports from %s.", pct(tech[["y2017"]]), v)),
+  step("tree17", sprintf("In 2017, electronics and machinery made up %s of US imports from %s.", pct(tech[["y2017"]]), v)),
   step("tree25", sprintf("By 2025 they made up %s. Computers and parts alone rose from $%.0fbn to $%.0fbn.", pct(tech[["y2025"]]), comp[["y2017"]], comp[["y2025"]])),
   step("shares", sprintf("Computers gained the most, from %s to %s of US imports from %s. Furniture and shoes lost share, though their values rose.", pct(tshare("8471", "y2017")), pct(tshare("8471", "y2025")), v)))
 chapter("shift", "US imports are shifting from China to Vietnam",
   step("lines17", sprintf("In 2017, US imports from %2$s were %1$d times those from %3$s.", round(a$china_us / a$vietnam_us), ch, v)),
   step("lines25", sprintf("By 2025, annual US imports from %s had fallen %s. Imports from %s had risen %s.", ch, bn(a$china_us - b$china_us), v, bn(b$vietnam_us - a$vietnam_us))),
-  step("bubbles17", sprintf("Each bubble is a product group. In 2017, %s supplied most US imports of phones, computers and consoles.", ch)),
-  step("bubbles25", sprintf("From 2017 to 2025, %d of %s&rsquo;s top 100 exports to the US lost import share while %s gained it.", facts$shifted, ch, v)),
+  step("bubbles17", sprintf("In 2017, %s supplied most US imports of phones, computers and consoles.", ch)),
+  step("bubbles25", sprintf("From 2017 to 2025, %s lost import share in all %d products shown, while %s gained it.", ch, nrow(products), v)),
   step("phones", sprintf("In 2025, %s led %s in phones and network gear, with %s of US imports against %s. In computers it was %s against %s.", v, ch, pct(phones$vs), pct(phones$cs), pct(comps$vs), pct(comps$cs))))
 ```
 
@@ -159,7 +159,7 @@ cat(sprintf('<section id="explore">
 
 ```{r}
 #| results: asis
-chapter("chain", "Vietnam&rsquo;s exports carry more Chinese content",
+chapter("chain", "Do Vietnam&rsquo;s exports carry more Chinese content?",
   step("flow17", sprintf("In 2017, %s&rsquo;s exports to %s were %s.", ch, v, bn(a$china_vietnam))),
   step("flow25", sprintf("By 2025 they reached %s, close to US imports from %s.", bn(b$china_vietnam), v)),
   step("hundred", sprintf("Take $100 of %s&rsquo;s exports. An estimated $%.0f is value added generated in Vietnam. $%.0f comes from %s, through the parts and materials inside.", v, 100 * origin("_T", "VNM", 2024), 100 * origin("_T", "CHN", 2024), ch)),
@@ -180,6 +180,7 @@ chapter("chain-goods", "Vietnam imports parts from China and exports finished go
   step("chain3", sprintf("Furniture: $%2$.0fbn of inputs from %1$s, against $%3$.0fbn of exports to the US.", ch, cs("Furniture", "input"), cs("Furniture", "output"))),
   step("match", "Different goods lead each way: chips go in, laptops come out. That is consistent with production linkages, but does not rule out transshipment."))
 chapter("fdi", "Chinese firms are investing in Vietnam, and exporting from it",
+  step("gains", sprintf("In 2025, foreign-invested firms recorded a $%.0fbn goods surplus, and domestic firms a $%.0fbn deficit.", bal("Foreign-invested", 2025), -bal("Domestic", 2025))),
   step("investors", sprintf("%s held %s active FDI projects in 2025, up from %s in 2017. It passed Japan that year. Only Korea has more.", ch, format(held("China", 2025), big.mark = ","), format(held("China", 2017), big.mark = ","))),
   step("capital", sprintf("By registered capital, %s ranks lower. It held $%.0fbn in 2025, %s of the total, behind Korea, Singapore, Japan, Taiwan and Hong Kong.", sub("China", "mainland China", ch), capital("China", 2025), pct(capital("China", 2025) / capital("Total", 2025)))),
   step("fdi", sprintf("%s&rsquo;s registered capital in Vietnam rose from $%.0fbn in 2017 to $%.0fbn in 2025. It nearly tripled, as did China&rsquo;s exports to Vietnam.", ch, capital("China", 2017), capital("China", 2025))),
@@ -213,7 +214,7 @@ chapter("next", "Without a signed agreement, Vietnam faces the highest initial p
 cat('<section class="aside"><h3>What the 14 December statement would change</h3><dl class="laws three">
 <div><dt>Vietnam would</dt><dd>End tariffs on almost all US industrial and farm goods, accept US vehicle standards, lift its ban on remanufactured goods, and act on duty evasion.</dd></div>
 <div><dt>The US would</dt><dd>Consider a 20% rate for Vietnam in place of the proposed 35%.</dd></div>
-<div><dt>Still open</dt><dd>As of 22 December 2026 the agreement was not signed. We found no published text, tariff schedule or start date.</dd></div></dl>
+<div><dt>Still open</dt><dd>As of 22 December 2026 the agreement was not signed. Its published text, tariff schedule and start date are yet to be confirmed.</dd></div></dl>
 <p class="src">Sources: <a href="https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/">White House</a>; <a href="https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24545.htm">USTR</a></p></section>\n')
 ```
 
@@ -244,7 +245,7 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>Project counts by investor come from the statistics office yearbooks for 2017 to 2025. They count FDI projects still in effect at 31 December, whatever their size. China means mainland China here, and Hong Kong had 3,226 more projects in 2025.</p>
 <p>The FDI and trade growth chart uses “high-tech electronics and equipment” for FDI, and HS chapters 84, 85 and 90 for trade: machinery, electrical equipment and instruments. The two are close but not identical. The electronics supply chain is narrower, and its codes are in <code>data/supply_chains.csv</code>.</p>
 <p>We found no public source that splits Chinese-owned firms’ exports across all products.</p>
-<p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. The “top 100” count in the China shift chapter ranks products by US imports from China in 2017 instead. Product names are shortened. Unclassified goods (code 9999) are left out of that chapter’s product counts, but are part of the product treemap, in “Other”.</p>
+<p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. A wider check gives the same picture: of the 100 largest US imports from China in 2017, China’s share fell and Vietnam’s rose in `r facts$shifted`. Product names are shortened. Unclassified goods (code 9999) are left out of that chapter’s product counts, but are part of the product treemap, in “Other”.</p>
 </details>
 </section>
 <footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.<br>Built with <a href="https://www.r-project.org/">R</a> (data and analysis), <a href="https://quarto.org/">Quarto</a> (page) and <a href="https://d3js.org/">D3</a> (charts). <a href="https://github.com/QuocAnhHo/vietnam-us-trade">Code and data on GitHub</a>.</footer>

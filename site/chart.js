@@ -45,6 +45,7 @@ const FILES = {
   stages: ["stages"], chain: ["chain_nodes"], match: ["two_way_hs6"], investors: ["fdi_projects"], fdi: ["fdi_projects", "yearly_flows"], capital: ["fdi_projects"], sectors: ["chinese_firms", "electronics_growth"], owners: ["chinese_firms"],
   tariff: ["tariff_timeline", "us_monthly"], cover: ["tariff_cover"], rivals: ["proposed_rates"], bill: ["tariff_cover"], deals: ["announced_deals"]
 };
+const BUBBLE = `Each bubble is a product group. Bubble size: US imports from Vietnam. Shown: the ${products.length} largest in 2025.`;
 const SCENES = {
   history: ["US–Vietnam goods trade, 1994 to 2025", `US-reported exports plus imports. Vietnam reports ${usd(said("vietnam_us", "vietnam") + said("us_vietnam", "vietnam"))} for 2025. Log scale: each gridline is ten times the one below.`],
   gap: ["US goods trade with Vietnam, billion dollars", `US-reported customs value. With freight and insurance, 2025 imports were ${usd(said("vietnam_us", "partner"))}, the figure used in later charts. Vietnam reports ${vnSays("vietnam_us")} of exports to the US.`],
@@ -69,9 +70,9 @@ const SCENES = {
   chain1: ["Electronics supply chain by HS code, 2025", "The six largest six-digit products on each side."], chain2: ["Clothing and shoes supply chain by HS code, 2025", "The six largest six-digit products on each side."], chain3: ["Furniture supply chain by HS code, 2025", "The six largest six-digit products on each side."],
   match: ["Imports from China against exports to the US, by product", "Each dot is a six-digit HS product, 2025, on log scales. On the dotted line both values are equal. Green: exports to the US are larger. Red: imports from China are larger."],
   ...Object.fromEntries([["lines17", 2017], ["lines25", 2025]].map(([k, y]) => [k, ["US goods imports by origin, billion dollars", `US-reported, with freight and insurance. For ${y}, imports from Vietnam are ${usd(said("vietnam_us", "partner", y))} here and ${usd(said("vietnam_us", "census", y))} at customs value. Vietnam reports ${vnSays("vietnam_us", y)}.`]])),
-  bubbles17: ["Share of US imports by product, 2017", "Bubble size: US imports from Vietnam"],
-  bubbles25: ["Share of US imports by product, 2017 to 2025", "Bubble size: US imports from Vietnam. Each tail runs from the 2017 position, marked by a small ring."],
-  phones: ["Share of US imports by product, 2017 to 2025", "Bubble size: US imports from Vietnam. Each tail runs from the 2017 position, marked by a small ring."],
+  bubbles17: ["Share of US imports by product, 2017", BUBBLE],
+  bubbles25: ["Share of US imports by product, 2017 to 2025", `${BUBBLE} Each tail starts at the 2017 position, marked by a small ring.`],
+  phones: ["Share of US imports by product, 2017 to 2025", `${BUBBLE} Each tail starts at the 2017 position, marked by a small ring.`],
   flow17: ["Goods trade flows, 2017", `Band height: trade value. Vietnam reports ${vnSays("china_vietnam", 2017)} of imports from China and ${vnSays("vietnam_us", 2017)} of exports to the US.`],
   flow25: ["Goods trade flows, 2025 against 2017", `Band height: trade value. Not all imports from China feed exports to the US. Vietnam reports ${vnSays("china_vietnam")} of imports from China and ${vnSays("vietnam_us")} of exports to the US.`],
   investors: ["Active FDI projects in Vietnam by investor", "Percentages are shares of all FDI projects in 2025. China excludes Hong Kong. Counts show the number of projects, not their size."],
