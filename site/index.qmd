@@ -248,7 +248,12 @@ cat('<section class="aside"><h3>What the 14 December statement would change</h3>
 <p>The 24 products in the China shift chapter are chosen by the value of US imports from Vietnam in 2025, so they include its biggest successes. A wider check gives the same picture: of the 100 largest US imports from China in 2017, China’s share fell and Vietnam’s rose in `r facts$shifted`. Product names are shortened. Unclassified goods (code 9999) are left out of that chapter’s product counts, but are part of the product treemap, in “Other”.</p>
 </details>
 </section>
-<footer>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.<br>Built with <a href="https://www.r-project.org/">R</a> (data and analysis), <a href="https://quarto.org/">Quarto</a> (page) and <a href="https://d3js.org/">D3</a> (charts). <a href="https://github.com/QuocAnhHo/vietnam-us-trade">Code and data on GitHub</a>.</footer>
+<footer>
+<p><b>About.</b> This report was built by Quoc Anh Ho. You are free to use, share and adapt it with credit to the author. For collaboration, contact <a href="mailto:quocanh.ho@anu.edu.au">quocanh.ho@anu.edu.au</a>.</p>
+<p><b>Disclaimer.</b> This report is for general information only and is not legal, trade or investment advice. Figures come from public sources, some are preliminary or estimated, and they may be revised. Views are the author’s own and do not represent any institution. Source data remain under their providers’ terms.</p>
+<p>Sources: UN Comtrade; US Census Bureau; National Statistics Office of Vietnam; OECD; USTR; Federal Reserve Board. Downloaded 22 December 2026.</p>
+<p>Built with <a href="https://www.r-project.org/">R</a> (data and analysis), <a href="https://quarto.org/">Quarto</a> (page) and <a href="https://d3js.org/">D3</a> (charts). <a href="https://github.com/QuocAnhHo/vietnam-us-trade">Code and data on GitHub</a>.</p>
+</footer>
 <div id="tip" role="status" hidden></div>
 ```
 
