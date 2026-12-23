@@ -1,6 +1,9 @@
 ---
 pagetitle: Vietnam–US trade
 header-includes: |
+  <link rel="icon" type="image/png" sizes="48x48" href="icon.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" data-external="1">
   <meta name="description" content="Scroll-driven data story on Vietnam–US trade: the US goods deficit with Vietnam, Vietnam’s trade with the world, the product mix, the shift of US imports from China, Chinese inputs and FDI, and the 2025–2026 US tariffs. Pinned charts animate as short captions scroll past. A heatmap compares 24 products by year.">
 ---
 
