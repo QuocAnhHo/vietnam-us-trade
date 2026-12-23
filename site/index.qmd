@@ -80,7 +80,7 @@ json <- jsonlite::toJSON(list(stages = stages, chains = chains, matched = matche
 
 ```{=html}
 <nav aria-label="Sections"><b>Vietnam–US trade</b><a href="#gap">The gap</a><a href="#world">The world</a><a href="#products">Products</a><a href="#shift">China shift</a><a href="#chain">Supply chain</a><a href="#fdi">FDI</a><a href="#tariffs">Tariffs</a><a href="#next">What next</a></nav>
-<header><h1>Vietnam, the US and the China question</h1><p class="lede">Trade, tariffs and supply chains, told in charts. Data to October 2026.</p>
+<header><h1>Vietnam, the US and the China question</h1><p class="lede">Trade, tariffs and supply chains, told in charts. Data to October 2026.</p><p class="byline"><b>Quoc Anh Ho</b> · December 2026</p>
 ```
 
 ```{r}
