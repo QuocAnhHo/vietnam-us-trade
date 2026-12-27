@@ -959,7 +959,7 @@ function mark() {
 function explore(animate) {
   const d = rows.find(p => p.code === pick.value), data = series.get(d.code), all = d === ALL, end = data.at(-1), t = () => d3.transition().duration(animate ? dur(700) : 0).ease(d3.easeCubicInOut);
   document.getElementById("official").textContent = all ? d.official : `HS ${d.code}: ${d.official}`;
-document.getElementById("inputs-title").textContent = `China’s ${all ? "total goods exports" : "exports of this product"} to Vietnam`;
+  document.getElementById("cn-title").textContent = `China’s ${all ? "total goods exports" : "exports of this product"} to the US`;
   document.getElementById("us-title").textContent = `Vietnam’s ${all ? "total goods exports" : "exports of this product"} to the US`;
   { // Everyone's share adds to 100%: Vietnam grows from the floor, China from the ceiling.
     const el = document.getElementById("share"), w = el.clientWidth, h = el.clientHeight, s = d3.select(el), b = h - 26, r = w - 122, x = d3.scaleLinear([2010, 2025], [0, r]), y = d3.scaleLinear([0, 1], [b, 4]);
@@ -977,15 +977,15 @@ document.getElementById("inputs-title").textContent = `China’s ${all ? "total 
       .on("pointermove", e => { const q = data[Math.max(0, Math.min(15, Math.round(x.invert(d3.pointer(e, el)[0])) - 2010))]; s.select(".cur").attr("x1", x(q.year)).attr("x2", x(q.year)).attr("opacity", .6); showTip(e, `${q.year}\nChina ${pct(q.cs)}\nVietnam ${pct(q.vs)}\nRest of the world ${pct(1 - q.cs - q.vs)}`); })
       .on("pointerleave", () => { s.select(".cur").attr("opacity", 0); hideTip(); }); }
   // Both charts share one scale, so the two flows can be compared directly.
-  const peak = d3.max(data, q => Math.max(q.cnvn, q.v)), whole = pick.value === pick.options[0].value;
-  document.getElementById("cn-other").textContent = whole ? `. Vietnam reports ${vnSays("china_vietnam")} of imports from China in 2025.` : "";
+  const peak = d3.max(data, q => Math.max(q.c, q.v)), whole = pick.value === pick.options[0].value;
+  document.getElementById("cn-other").textContent = whole ? ` China reports ${usd(said("china_us", "china"))} of exports to the US in 2025.` : "";
   document.getElementById("us-other").textContent = whole ? ` Vietnam reports ${vnSays("vietnam_us")} of exports to the US in 2025.` : "";
-  [["cols", "cnvn", C.cn, "China’s exports to Vietnam"], ["cols-us", "v", C.vn, "Vietnam’s exports to the US"]].forEach(([id, f, colour, name]) => {
+  [["cols", "c", C.cn, "China’s exports to the US"], ["cols-us", "v", C.vn, "Vietnam’s exports to the US"]].forEach(([id, f, colour, name]) => {
     const el = document.getElementById(id), w = el.clientWidth, h = el.clientHeight, s = d3.select(el), b = h - 26, r = w - 122, x = d3.scaleBand(YRS, [0, r]).paddingInner(.22), y = d3.scaleLinear([0, peak], [b, 22]);
     el.setAttribute("aria-label", `${name}: ${money(data[7][f])} in 2017 and ${money(end[f])} in 2025.`);
     s.selectAll(".col").data(data).join("rect").attr("class", "col").attr("fill", colour).attr("fill-opacity", q => q.year === 2017 || q.year === 2025 ? 1 : .45).attr("x", q => x(q.year)).attr("width", x.bandwidth()).attr("rx", 2)
       .on("pointermove", (e, q) => showTip(e, `${q.year}\n${name} ${money(q[f])}`)).on("pointerleave", hideTip).transition(t()).attr("y", q => y(q[f])).attr("height", q => b - y(q[f]));
-    s.selectAll(".vl").data([data[7], end]).join("text").attr("class", "vl h").attr("font-weight", 700).attr("text-anchor", (q, i) => i ? "start" : "middle").attr("x", (q, i) => i ? r + 10 : x(2017) + x.bandwidth() / 2).text(q => money(q[f])).transition(t()).attr("y", (q, i) => Math.min(b - 2, y(q[f]) + (i ? 12 : -7)));
+    s.selectAll(".vl").data([data[7], end]).join("text").attr("class", "vl h").attr("font-weight", 700).attr("text-anchor", (q, i) => i ? "start" : "middle").attr("x", (q, i) => i ? r + 10 : x(2017) + x.bandwidth() / 2).text(q => money(q[f])).transition(t()).attr("y", (q, i) => i ? Math.min(b - 2, y(q[f]) + 12) : y(d3.max(data.slice(5, 10), p => p[f])) - 7); // clear of the taller bars beside 2017
     s.selectAll(".yr").data([2010, 2017, 2025]).join("text").attr("class", "yr m").attr("x", q => q === 2010 ? 0 : q === 2025 ? r : x(q) + x.bandwidth() / 2).attr("y", h - 6).attr("text-anchor", q => q === 2010 ? "start" : q === 2025 ? "end" : "middle").text(q => q);
   });
   mark();

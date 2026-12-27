@@ -12,7 +12,7 @@ yearly_flows <- function(d) {
   bind_rows(us, cn) |> pivot_wider(names_from = flow, values_from = value) |> arrange(year)
 }
 
-# The same four flows as each side reports them, in billion dollars. "partner" is UN Comtrade (reported by the US or China),
+# The same flows as each side reports them, in billion dollars. "partner" is UN Comtrade (reported by the US or China),
 # "census" is the US Census customs basis, and "vietnam" is Vietnam's statistics office.
 reported_by <- function(d, flows, census, vietnam) {
   one <- function(set_name, name) d |> filter(set == set_name) |> transmute(year, flow = name, source = "partner", value = value / 1e9)
@@ -20,6 +20,8 @@ reported_by <- function(d, flows, census, vietnam) {
     flows |> transmute(year, flow = "vietnam_us", source = "partner", value = vietnam_us / 1e9),
     flows |> transmute(year, flow = "china_vietnam", source = "partner", value = china_vietnam / 1e9),
     one("us_exports_vn", "us_vietnam"), one("cn_imports_vn", "vietnam_china"),
+    flows |> transmute(year, flow = "china_us", source = "us", value = china_us / 1e9),
+    one("cn_exports_us", "china_us") |> mutate(source = "china"),
     census |> transmute(year, flow = "vietnam_us", source = "census", value = imports / 1e3),
     census |> transmute(year, flow = "us_vietnam", source = "census", value = exports / 1e3),
     vietnam |> filter(group %in% c("US", "China")) |>
@@ -47,20 +49,17 @@ shift_count <- function(p, n = 100) {
 }
 
 # Yearly supplier shares for the featured products plus all goods together ("ALL").
-# `cnvn` is what China sold Vietnam in the same product, in billion dollars.
+# `c` and `v` are US imports from China and Vietnam, in billion dollars.
 product_history <- function(d, flows, labels) {
   who <- c(`0` = "world", `156` = "china", `704` = "vietnam")
   one <- d |> filter(set == "us_imports_featured") |>
     transmute(year, code, key = who[as.character(partner)], value) |>
-    pivot_wider(names_from = key, values_from = value, values_fill = 0) |>
-    left_join(d |> filter(set == "cn_exports_vn_featured") |> transmute(year, code, cnvn = value),
-              by = c("year", "code"))
+    pivot_wider(names_from = key, values_from = value, values_fill = 0)
   all <- d |> filter(set == "us_imports_total", partner == WORLD) |> transmute(year, world = value) |>
     left_join(flows, by = "year") |>
-    transmute(year, code = "ALL", world, china = china_us, vietnam = vietnam_us, cnvn = china_vietnam)
+    transmute(year, code = "ALL", world, china = china_us, vietnam = vietnam_us)
   bind_rows(one, all) |>
-    transmute(code, year, cs = china / world, vs = vietnam / world, v = vietnam / 1e9,
-              cnvn = coalesce(cnvn, 0) / 1e9) |>
+    transmute(code, year, cs = china / world, vs = vietnam / world, c = china / 1e9, v = vietnam / 1e9) |>
     arrange(code, year)
 }
 

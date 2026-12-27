@@ -82,7 +82,7 @@ request_plan <- function(codes, featured) {
   }
   for (y in YEARS) {
     add(name = paste0("us_imports_featured_", y), reporter = 842, period = y, flow = "M", cmd = featured, partner = c(0, 156, 704))
-    add(name = paste0("cn_exports_vn_featured_", y), reporter = 156, period = y, flow = "X", cmd = featured, partner = 704)
+    add(name = paste0("cn_exports_us_", y), reporter = 156, period = y, flow = "X", cmd = "TOTAL", partner = 842)
   }
   for (y in c(2017, 2025)) {
     ch <- chunk(hs4, 160)

@@ -33,6 +33,9 @@ test_that("the yearly product series agrees with the 2017 and 2025 snapshots", {
   expect_equal(nrow(j), 24)
   expect_equal(j$cs, j$cs25); expect_equal(j$vs, j$vs25)
   expect_true(all(h$cs + h$vs <= 1))
+  all_goods <- h[h$code == "ALL", ]
+  expect_equal(all_goods$c, flows$china_us / 1e9); expect_equal(all_goods$v, flows$vietnam_us / 1e9)
+  expect_equal(j$c, j$china_2025 / 1e9)
 })
 
 test_that("published ownership shares add to 100%", {
@@ -125,9 +128,10 @@ test_that("trade partners add up and match the partner time series", {
 
 test_that("both sides' reports of each flow are complete and never far apart", {
   q <- readr::read_csv(file.path(root, "data/derived/reported_by.csv"), show_col_types = FALSE)
-  expect_equal(nrow(q), 11 * (4 + 2 + 4)); expect_false(anyNA(q$value))
+  expect_equal(nrow(q), 11 * (4 + 2 + 4 + 2)); expect_false(anyNA(q$value))
   one <- function(f, s, y) q$value[q$flow == f & q$source == s & q$year == y]
   expect_equal(one("vietnam_us", "vietnam", 2025), 153.1346); expect_equal(one("vietnam_us", "census", 2025), 193.8793, tolerance = 1e-4)
   w <- tidyr::pivot_wider(q, names_from = source, values_from = value)
-  expect_true(all(w$partner / w$vietnam > .6 & w$partner / w$vietnam < 2))
+  gap <- ifelse(w$flow == "china_us", w$us / w$china, w$partner / w$vietnam)
+  expect_true(all(gap > .6 & gap < 2))
 })

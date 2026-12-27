@@ -149,8 +149,8 @@ cat(sprintf('<section id="explore">
 <label for="pick">Product</label><select id="pick"></select>
 <p id="official"></p>
 <h3>Share of US imports</h3><svg id="share" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports</p>
-<h3 id="inputs-title">China’s exports of this product to Vietnam</h3><svg id="cols" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, China-reported exports<span id="cn-other"></span></p>
-<h3 id="us-title">Vietnam’s exports of this product to the US</h3><svg id="cols-us" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports. Both charts use the same scale.<span id="us-other"></span></p>
+<h3 id="cn-title">China’s exports of this product to the US</h3><svg id="cols" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports. Both charts use the same scale.<span id="cn-other"></span></p>
+<h3 id="us-title">Vietnam’s exports of this product to the US</h3><svg id="cols-us" role="img"></svg><p class="src">Source: <a href="https://comtradeplus.un.org/">UN Comtrade</a>, US-reported imports.<span id="us-other"></span></p>
 </div>
 </div>
 <div class="sr"><table id="table"></table></div>
